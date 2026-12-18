@@ -1,0 +1,120 @@
+# Deployt die App bei jedem Push auf main in den Deploy-Bucket (Server multi-big, ari-ayvazyan/infra).
+#
+# Die Schritte sind aus ari-ayvazyan/infra/deploy-bucket/action/action.yml übernommen: dieses Repo ist öffentlich
+# und darf den gemeinsamen Workflow aus dem privaten infra-Repo nicht aufrufen. Ändert sich die Action dort,
+# hier nachziehen.
+#
+# Schutz der Secrets (öffentliches Repo):
+# - Die Secrets liegen in der Umgebung "deploy-bucket", die nur Deployments von main zulässt.
+#   Ein Branch oder ein PR mit geändertem Workflow kommt so nicht an den Schlüssel.
+# - Kein pull_request-Trigger, keine selbst gehosteten Runner: fremder Code läuft nie mit den Secrets.
+# - Nur Leserechte für das GITHUB_TOKEN, Checkout ohne gespeicherte Zugangsdaten, Actions auf Commit gepinnt.
+# - Kein Schritt gibt Secrets aus. Der Schlüssel liegt nur während des Jobs in RUNNER_TEMP und wird danach gelöscht.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  APP: lawlock
+  DIR: deploy
+  IMAGES: web web
+  PORT: "8080"
+  HEALTH: /healthz
+  PLATFORM: linux/amd64
+  TAG: ${{ github.sha }}
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: deploy-bucket
+      url: https://lawlock.rismax.at/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tunnel zur Registry des Servers
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/deploy-ssh"
+          install -m 700 -d "$d"
+          printf '%s\n' "$KEY" > "$d/key" && chmod 600 "$d/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$d/known_hosts"
+          opts="-i $d/key -o IdentitiesOnly=yes -o BatchMode=yes -o UserKnownHostsFile=$d/known_hosts -o ServerAliveInterval=30"
+          # ein freier lokaler Port; der Deploy-Key darf nur einen Tunnel zu 127.0.0.1:5000 am Server öffnen
+          port=$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+          # shellcheck disable=SC2086
+          ssh $opts -M -S "$d/ctl" -f -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$port:127.0.0.1:5000" "$HOST"
+          for _ in $(seq 1 20); do curl -fsS -o /dev/null "http://127.0.0.1:$port/v2/" && break; sleep 0.5; done
+          curl -fsS -o /dev/null "http://127.0.0.1:$port/v2/"
+          # HTTP reicht: die Verbindung läuft im SSH-Tunnel
+          mkdir -p ~/.config/containers/registries.conf.d
+          printf '[[registry]]\nlocation = "127.0.0.1:%s"\ninsecure = true\n' "$port" \
+            > ~/.config/containers/registries.conf.d/deploy-bucket.conf
+          { echo "SSH_DIR=$d"; echo "SSH_OPTS=$opts"; echo "REGISTRY=127.0.0.1:$port"; } >> "$GITHUB_ENV"
+
+      - name: Images bauen und hochladen
+        run: |
+          set -euo pipefail
+          b="$RUNNER_TEMP/deploy-bundle"
+          rm -rf "$b" && mkdir -p "$b"
+          echo "BUNDLE=$b" >> "$GITHUB_ENV"
+          : > "$b/images.list"
+          while read -r name context file; do
+            [[ -z ${name:-} || $name == \#* ]] && continue
+            image="localhost/$APP-$name:$TAG"
+            cache="$REGISTRY/cache/$APP-$name"
+            args=(--platform "$PLATFORM" --layers --cache-from "$cache" --cache-to "$cache" -t "$image")
+            [[ -n ${file:-} ]] && args+=(-f "$file")
+            podman build "${args[@]}" "$context"
+            # nur Layer, die die Registry noch nicht hat, gehen über die Leitung
+            podman push --digestfile "$RUNNER_TEMP/digest" "$image" "$REGISTRY/apps/$APP-$name:$TAG"
+            echo "$name $(<"$RUNNER_TEMP/digest")" >> "$b/images.list"
+          done <<< "$IMAGES"
+          cat "$b/images.list"
+
+      - name: Pod-Datei, Caddyfile und env packen
+        run: |
+          set -euo pipefail
+          sed "s|\${TAG}|$TAG|g" "$DIR/app.yaml" > "$BUNDLE/app.yaml"
+          if [[ -f $DIR/Caddyfile ]]; then cp "$DIR/Caddyfile" "$BUNDLE/Caddyfile"; fi
+          if [[ -n $PORT ]]; then printf '%s\n' "$PORT" > "$BUNDLE/port"; fi
+          if [[ -n $HEALTH ]]; then printf '%s\n' "$HEALTH" > "$BUNDLE/health"; fi
+          # leere ConfigMap "env": die App braucht noch keine Werte
+          echo '{"apiVersion": "v1", "kind": "ConfigMap", "metadata": {"name": "env"}, "data": {}}' > "$BUNDLE/env.yaml"
+
+      - name: Am Server starten
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2086
+          tar -C "$BUNDLE" -cz . | ssh $SSH_OPTS "$HOST" deploy "$APP" "$TAG"
+
+      - name: Tunnel schließen, Schlüssel löschen
+        if: always()
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          if [[ -n ${SSH_DIR:-} ]]; then
+            ssh -S "$SSH_DIR/ctl" -O exit "$HOST" 2>/dev/null || true
+            rm -rf "$SSH_DIR"
+          fi
+          rm -rf "${BUNDLE:-/nonexistent}" ~/.config/containers/registries.conf.d/deploy-bucket.conf

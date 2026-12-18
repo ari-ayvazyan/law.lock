@@ -1,0 +1,18 @@
+# Pod der App "lawlock" im Deploy-Bucket (ari-ayvazyan/infra, deploy-bucket/docs/add-a-project.md).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lawlock  # = App-Name im Workflow
+spec:
+  restartPolicy: Always
+  containers:
+    - name: web
+      image: localhost/lawlock-web:${TAG}  # baut der Deploy-Workflow aus web/
+      ports:
+        - containerPort: 8080  # = port im Workflow
+      envFrom:
+        - configMapRef:
+            name: env
+      resources:
+        limits:
+          memory: 128Mi

@@ -1,0 +1,5 @@
+# ${UPSTREAM} füllt der Server aus. DNS: A-Record lawlock.rismax.at -> 78.47.67.95
+lawlock.rismax.at {
+	encode gzip
+	reverse_proxy ${UPSTREAM}
+}
