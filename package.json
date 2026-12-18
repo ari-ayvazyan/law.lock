@@ -9,11 +9,13 @@
     "check": "tsc --noEmit",
     "test:crawl": "tsx scripts/crawl-check.ts"
   },
-  "devDependencies": {
+  "dependencies": {
     "@grok/agent-sdk": "^0.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
     "@types/node": "^22.14.0",
     "tsx": "^4.23.16",
-    "typescript": "6.0.3",
-    "zod": "^4.6.7"
+    "typescript": "6.0.3"
   }
 }

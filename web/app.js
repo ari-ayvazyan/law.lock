@@ -503,6 +503,8 @@ function friendly(failure) {
 
 function scanError(failure) {
   const message = failure instanceof Error ? failure.message : String(failure);
+  // Scheitert der Agent, steht „Agent:“ vorn. Ein „fetch failed“ darin betrifft den Agenten, nicht die Website.
+  if (/^Agent:/.test(message)) return "Die Seiten sind gelesen, aber die Prüfung läuft gerade nicht. Bitte versuch es später noch einmal.";
   if (/fetch failed/i.test(message)) return "Die Seite ist nicht erreichbar. Stimmt die Adresse?";
   if (/invalid url/i.test(message)) return "Das ist keine Web-Adresse. Beispiel: mein-shop.at";
   const status = message.match(/antwortet (\d{3})/);
