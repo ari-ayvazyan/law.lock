@@ -1,0 +1,20 @@
+#!/bin/sh
+# Läuft, bevor Git einen Branch oder Tag anlegt oder ändert.
+# Verhindert lokale Branches und Tags mit dem gesperrten Wort.
+# Löschen ist erlaubt. Branches anderer auf dem Server (refs/remotes) prüft der Hook nicht,
+# sonst würde "git fetch" scheitern.
+# Dieser Hook lässt sich nicht mit --no-verify überspringen.
+# Lücke: "git branch -m" (umbenennen) löst diesen Hook nicht aus.
+# Dann greifen pre-commit und pre-push.
+. "$(git rev-parse --show-toplevel)/.githooks/lib.sh"
+
+[ "$1" = "prepared" ] || exit 0
+null=0000000000000000000000000000000000000000
+while read -r alt neu ref; do
+  case "$ref" in
+    refs/heads/*|refs/tags/*) ;;
+    *) continue ;;
+  esac
+  [ "$neu" = "$null" ] && continue
+  pruefe_text "$ref" "Branch- oder Tag-Name"
+done

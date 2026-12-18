@@ -1,0 +1,7 @@
+#!/bin/sh
+# Läuft, wenn die Commit-Nachricht fertig ist.
+# Prüft die Nachricht samt Zeilen wie "Co-Authored-By".
+# Zeilen mit # am Anfang zählen nicht, Git entfernt sie.
+. "$(git rev-parse --show-toplevel)/.githooks/lib.sh"
+
+pruefe_text "$(grep -v '^#' "$1")" "Commit-Nachricht"

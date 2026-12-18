@@ -1,0 +1,24 @@
+#!/bin/sh
+# Läuft vor jedem Push.
+# Prüft Branch-Namen und jeden Commit, der neu auf den Server käme.
+# Das fängt auch Commits ab, die mit --no-verify oder ohne Hooks entstanden sind.
+. "$(git rev-parse --show-toplevel)/.githooks/lib.sh"
+
+remote=$1
+null=0000000000000000000000000000000000000000
+while read -r lokal_ref lokal_sha ziel_ref ziel_sha; do
+  # Löschen auf dem Server ist erlaubt.
+  [ "$lokal_sha" = "$null" ] && continue
+
+  pruefe_text "$lokal_ref" "Branch-Name"
+  pruefe_text "$ziel_ref" "Branch-Name auf dem Server"
+
+  if [ "$ziel_sha" = "$null" ]; then
+    commits=$(git rev-list "$lokal_sha" --not --remotes="$remote")
+  else
+    commits=$(git rev-list "$ziel_sha..$lokal_sha")
+  fi
+  for c in $commits; do
+    pruefe_commit "$c"
+  done
+done

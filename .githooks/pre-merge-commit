@@ -1,0 +1,9 @@
+#!/bin/sh
+# Läuft vor jedem Merge-Commit.
+# Prüft: Branch-Name, Autor, Committer, neue Dateinamen und neue Zeilen.
+. "$(git rev-parse --show-toplevel)/.githooks/lib.sh"
+
+pruefe_aktuellen_branch
+pruefe_identitaet
+pruefe_text "$(git diff --cached --name-only --no-color)" "Dateiname"
+pruefe_text "$(git diff --cached -U0 --no-color | grep -E '^\+' || true)" "neuen Zeilen"
