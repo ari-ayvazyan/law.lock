@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="462" viewBox="0 0 600 462">
+<title>Handbemalte Keramiktasse mit blauen Blättern</title>
+<defs>
+ <linearGradient id="sand" x1=".2" y1="0" x2=".95" y2="1"><stop stop-color="#d0bfa5"/><stop offset=".48" stop-color="#f6e8d1"/><stop offset="1" stop-color="#d4bca3"/></linearGradient>
+ <linearGradient id="body" x1=".01" y1="0" x2=".99" y2=".14"><stop stop-color="#dbcbb5"/><stop offset=".13" stop-color="#fff5da"/><stop offset=".35" stop-color="#fff9e8"/><stop offset=".68" stop-color="#eadcc5"/><stop offset=".88" stop-color="#cbbaa0"/><stop offset="1" stop-color="#887361"/></linearGradient>
+ <linearGradient id="glaze" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fbf8dc" stop-opacity=".12"/><stop offset=".4" stop-color="#fff8d5" stop-opacity="0"/><stop offset=".83" stop-color="#785134" stop-opacity=".09"/><stop offset="1" stop-color="#603812" stop-opacity=".43"/></linearGradient>
+ <linearGradient id="inner" x1=".1" y1=".1" x2=".95" y2=".3"><stop stop-color="#705741"/><stop offset=".32" stop-color="#c1ab90"/><stop offset="1" stop-color="#fdf1d5"/></linearGradient>
+ <linearGradient id="handle" x1=".1" y1="0" x2=".92" y2=".9"><stop stop-color="#bda68f"/><stop offset=".25" stop-color="#fff7df"/><stop offset=".65" stop-color="#d4c3a9"/><stop offset="1" stop-color="#8d745b"/></linearGradient>
+ <radialGradient id="light"><stop stop-color="#fffeed"/><stop offset="1" stop-color="#fff6e2" stop-opacity="0"/></radialGradient>
+ <filter id="blur" x="-60%" y="-70%" width="220%" height="240%"><feGaussianBlur stdDeviation="13"/></filter>
+ <filter id="soft" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="5"/></filter>
+ <filter id="clay"><feTurbulence type="fractalNoise" baseFrequency=".67" numOctaves="3" seed="41" result="n"/><feColorMatrix type="saturate" values="0"/></filter>
+ <pattern id="dots" width="67" height="81" patternUnits="userSpaceOnUse"><g fill="#53361b" opacity=".58"><circle cx="11" cy="12" r="1"/><circle cx="17" cy="9" r=".65"/><circle cx="59" cy="30" r=".9"/><circle cx="30" cy="73" r="1.5"/><circle cx="53" cy="3" r=".5"/><circle cx="6" cy="43" r=".6"/><circle cx="59" cy="57" r="1.2"/><circle cx="40" cy="32" r=".8"/><circle cx="38" cy="21" r="1.1"/><circle cx="17" cy="59" r=".6"/><circle cx="35" cy="53" r=".7"/></g></pattern>
+ <path id="pot" d="M92 138C94 171 106 241 140 303Q160 337 188 343C238 363 336 360 382 337Q425 308 451 138Z"/>
+ <clipPath id="crop"><use href="#pot"/></clipPath>
+ <g id="leaves" fill="#204376">
+  <path d="M0 5C11-18 17-64 8-107C9-59 5-30-4 0Z"/>
+  <path d="M9-96Q-8-143 22-150C30-129 25-113 9-96M9-73Q-22-86-27-124Q7-112 9-73M11-54Q19-101 55-99C53-66 27-63 11-54M6-29Q-34-37-48-82Q-10-79 6-29M5-18Q30-65 61-48Q40-19 5-18"/>
+  <path d="M13-26Q27-44 43-45Q29-42 13-26M-31-66Q-12-52 0-40Q-11-58-31-66" fill="#e1dfc6" opacity=".7"/>
+ </g>
+</defs>
+<path fill="url(#sand)" d="M0 0h600v462H0z"/>
+<g filter="url(#blur)" opacity=".27" fill="#706345">
+ <path d="M-50 307L475-15H300L-30 170Z"/><path d="M211 501L744 138V19L50 499Z" opacity=".46"/>
+ <path d="M-50 0Q82 42 110 128Q0 90-50 0M-25 79Q113 185 144 227Q44 217-25 79M71 56Q69-26 188-40Q141 12 71 56M29 164Q42 264-7 283L-12 73Z"/>
+</g>
+<ellipse fill="#60401d" opacity=".33" filter="url(#blur)" cx="380" cy="351" rx="211" ry="58" transform="rotate(10 380 351)"/>
+<ellipse cx="288" cy="358" rx="130" ry="22" opacity=".5" fill="#50361e" filter="url(#soft)"/>
+<path d="M183 330L190 358Q269 384 355 357L360 330" fill="#97704e"/>
+<path d="M186 334L191 352Q271 376 354 352L358 331" fill="url(#body)"/>
+<path d="M410 211C477 109 555 183 505 258Q468 302 397 275" fill="none" stroke="#997a5a" stroke-width="36"/>
+<path d="M415 205C480 102 557 181 507 251Q467 296 396 270" fill="none" stroke="url(#handle)" stroke-width="32"/>
+<path d="M437 179Q486 137 510 176" fill="none" stroke="#fff9e6" stroke-width="6" opacity=".85" stroke-linecap="round"/>
+<use href="#pot" fill="url(#body)"/>
+<g clip-path="url(#crop)">
+ <use href="#leaves" transform="translate(145 313) rotate(-8) scale(.64 .79)"/>
+ <use href="#leaves" transform="translate(213 341) rotate(-24) scale(.89 .85)"/>
+ <use href="#leaves" transform="translate(264 337) rotate(9) scale(.99 .96)"/>
+ <use href="#leaves" transform="translate(328 339) rotate(24) scale(.81 .95)"/>
+ <use href="#leaves" transform="translate(386 305) rotate(26) scale(.58 .86)"/>
+ <path d="M80 148C137 205 404 205 461 145M122 297Q260 393 411 309" fill="none" stroke="#284672" stroke-width="4" opacity=".75"/>
+ <ellipse cx="183" cy="185" rx="56" ry="185" opacity=".22" fill="url(#light)"/>
+ <use href="#pot" fill="url(#glaze)"/><use href="#pot" fill="url(#dots)"/>
+</g>
+<ellipse cx="271.5" cy="137" rx="179.5" ry="44" fill="#8d6641"/>
+<ellipse cx="271.5" cy="135" rx="179.5" ry="43.5" fill="#fff9e6"/>
+<ellipse cx="271.5" cy="135.5" rx="171" ry="38" fill="url(#inner)"/>
+<ellipse cx="271.5" cy="135.5" rx="171" ry="38" fill="url(#dots)" opacity=".45"/>
+<path d="M100 137C111 189 434 193 445 136" fill="none" stroke="#233f69" stroke-width="4" stroke-linecap="round"/>
+<path d="M114 121Q196 78 362 99" stroke="#fff" opacity=".88" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path filter="url(#clay)" opacity=".13" d="M0 0h600v462H0z" />
+</svg>

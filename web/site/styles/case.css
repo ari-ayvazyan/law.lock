@@ -1,0 +1,97 @@
+.fieldCase{border-top:1px solid var(--hair);padding-block:clamp(54px,5.6vw,88px);scroll-margin-top:-20px}
+.caseLead,.caseTools,.caseAction,.caseSwitch,.reviewButtons{display:flex;align-items:center}
+.caseLead{justify-content:space-between;align-items:flex-end;gap:24px}
+.caseLead h2{font-size:clamp(40px,4vw,62px);letter-spacing:-.055em}
+.fieldCase p{color:var(--sub);font-size:16px;line-height:1.6}
+.caseLead p{max-width:62ch;margin-top:16px;font-size:clamp(16px,1.3vw,19px)}
+.caseSource{display:grid;justify-items:end;gap:12px;flex-shrink:0}
+.caseSource>span{font:400 13px/1.5 var(--mono);color:var(--sub)}
+.caseSwitch{margin-top:42px;border-bottom:1px solid var(--hair);gap:clamp(18px,3.8vw,60px)}
+.caseSwitch button{display:flex;align-items:center;gap:9px;min-height:54px;font-size:16px;line-height:1.25;font-weight:650;color:var(--sub);border-bottom:2px solid transparent;text-align:left}
+.caseSwitch small{font:400 13px var(--mono)}
+.caseSwitch [aria-pressed=true]{border-bottom-color:currentColor;color:var(--deep)}
+.caseSwitch button:hover{color:var(--ll-hover)}
+.faceOff{display:grid;grid-template-columns:1fr 11% 1fr;align-items:start;gap:22px;padding-block:32px;min-height:254px}
+.faceOff h3{font-size:clamp(25px,2.4vw,38px);letter-spacing:-.045em;line-height:1.18;margin:6px 0 12px;text-wrap:balance}
+.faceOff p{max-width:52ch}
+.caseTrace{width:100%;margin-top:35px;stroke:var(--accent);stroke-width:1.3}
+.caseTrace path{vector-effect:non-scaling-stroke;stroke-dasharray:1;animation:light var(--ll-trace) var(--ll-ease) backwards}
+.faceOff .legalSide{position:relative;padding-left:22px}
+.legalSide:before{content:'';position:absolute;top:3px;left:-22px;height:76px;width:9px;border:2px solid var(--accent);border-right:0;border-radius:6px 0 0 6px}
+.faceOff a,#checkedPages a,#textLab a{display:inline-flex;align-items:center;gap:6px;color:var(--ll-hover);font-size:14px;font-weight:620;min-height:34px}
+.faceOff a:hover,#checkedPages a:hover,#textLab a:hover{text-decoration:underline;text-underline-offset:4px}
+.faceOff a .ico,#checkedPages a .ico,#textLab a .ico{width:15px;height:15px}
+.faceOff .legalSide a:first-child{font-family:var(--serif);font-size:18px;font-weight:400}
+.faceOff .legalSide a:last-child{margin-top:7px}
+.verbatim{color:var(--sub);font:400 15px/1.55 var(--serif);margin-top:12px;overflow-wrap:anywhere}
+.caseAction{background:var(--paper);gap:26px;min-height:76px;padding:18px 22px;border-radius:10px}
+.caseAction strong{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--ll-warning);font-size:15px}
+.caseAction strong span{display:inline-grid;place-items:center;line-height:1;background:var(--ll-warning-bg);border-radius:50%;width:26px;height:26px}
+.caseAction p{color:var(--ink);font-size:15px}
+.caseTools,.reviewButtons{flex-wrap:wrap;gap:4px 26px;margin-top:22px}
+.caseTools .btn,.reviewButtons .btn{font-size:14px;min-height:48px}
+.caseTools .minor,.reviewButtons .minor,#caseScopeLink{color:var(--deep)}
+.scopeCheck{margin-left:auto;font-size:14px}
+.scopeCheck summary{padding:14px 0;font-weight:620}
+.scopeCheck[open]{width:100%;margin-top:8px}
+.scopeCheck p,.fieldCase .caseLimit{font-size:13px;max-width:96ch}
+.fieldCase .caseLimit{margin-top:18px}
+#checkedPages{display:flex;gap:0 20px;flex-wrap:wrap;margin:8px 0}
+#textLab{margin-top:22px;padding:clamp(18px,2vw,30px);border:1px solid var(--hair);border-radius:var(--ll-radius-panel)}
+#textLab h3{font-size:24px;letter-spacing:-.04em}
+#textLab p{font-size:15px;max-width:78ch;margin-top:6px}
+#textLab label{font-size:14px;display:block;margin:20px 0 7px;font-weight:650}
+#textLab textarea{padding:14px 16px;font-size:16px;line-height:1.5;resize:vertical;min-height:116px;width:100%;display:block;border:1px solid var(--hair);border-radius:8px}
+#runText:disabled{background:var(--paper);color:var(--sub);cursor:not-allowed}
+#textResult{margin-top:24px}
+#textResult strong{display:block;color:var(--ll-hover);font-size:16px;margin-bottom:12px}
+#textResult div{display:grid;grid-template-columns:24% 1fr;gap:10px;padding-block:12px;border-top:1px solid var(--hair);font-size:14px}
+#textResult span{color:var(--sub)}
+@media(min-width:891px) and (max-width:1030px){#links{gap:14px;font-size:13px}}
+@media(max-width:980px){
+ .caseSwitch{justify-content:space-between;gap:12px}.caseSwitch button{font-size:14px;gap:6px}
+ .faceOff{grid-template-columns:1fr 9% 1fr;gap:14px}.faceOff .legalSide{padding-left:12px}.legalSide:before{left:-14px}
+}
+@media(max-width:800px){
+ .caseLead,.caseAction{align-items:flex-start;flex-direction:column;gap:16px}
+ .caseSource{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;justify-content:space-between;width:100%}
+ .caseSwitch{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin-top:22px;border-block:1px solid var(--hair)}
+ .caseSwitch button{min-height:54px;font-size:14px}
+ .caseAction{gap:9px;padding:16px}
+ #links.open{max-height:calc(100dvh - var(--mast-size) - 12px);overflow-y:auto}
+ .caseSource .headerlink{padding-inline:0;color:var(--deep);border:0}
+}
+@media(max-width:680px){
+ .fieldCase{padding-block:44px}
+ .caseLead h2{font-size:clamp(31px,8.5vw,43px);text-wrap:balance}
+ .caseLead p,.faceOff p{font-size:15px}
+ .caseLead p{margin-top:12px}
+ .caseSource>span{font-size:12px}
+ .caseSource{gap:0 8px}
+ .caseSwitch small{font-size:11px}
+ .caseSwitch button{font-size:13px}
+ .faceOff{display:flex;flex-direction:column;gap:18px;padding-block:20px 24px}
+ .faceOff h3{margin-block:3px 8px}
+ .caseTrace{display:none}
+ .faceOff .legalSide{padding-left:18px}.legalSide:before{left:0;height:68px}
+ .caseAction p{font-size:14px}
+ .caseTools,.reviewButtons{gap:4px 17px}
+ .scopeCheck{margin-left:0;width:100%}
+ .caseTools .btn,.reviewButtons .btn{font-size:13px;padding:10px 14px;gap:7px}
+ .caseTools .minor,.reviewButtons .minor{font-size:13px;gap:5px}
+ #textResult div{grid-template-columns:1fr;gap:3px}
+ #textLab p{font-size:14px}
+ .caseTools .btn{width:100%;justify-content:center}
+}
+@media(max-width:380px){.caseSource>span{font-size:11px}.caseSwitch button{font-size:12px}.caseSwitch small{display:none}}
+.caseRuleLinks{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center;margin-top:8px}
+.faceOff .legalSide .caseRuleLinks a{font:600 13px var(--ll-sans);margin:0}
+.caseSource>span{text-align:right;line-height:1.75}
+@media(max-width:800px){.caseSource>span{text-align:left}}
+@media(min-width:891px) and (max-height:900px){
+ .fieldCase{padding-block:44px}
+ .caseSwitch{margin-top:24px}
+ .faceOff{min-height:218px;padding-block:22px}
+ .caseTools{margin-top:15px}
+ .fieldCase .caseLimit{margin-top:10px}
+}

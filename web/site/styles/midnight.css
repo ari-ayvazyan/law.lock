@@ -1,0 +1,14 @@
+.film .scene{display:block;width:100%;margin-left:0;overflow:hidden;border-radius:12px}
+.midnightStill{width:100%;height:auto;display:block}
+.film .scene:hover .midnightStill{filter:brightness(1.09)}
+#dashboardInfo{width:min(464px,92vw);max-height:90dvh;border:0;border-radius:20px;padding:0;color:var(--ink);box-shadow:0 12px 64px #0f083232}
+#dashboardInfo::backdrop{background:#100e2299}
+#dashboardInfo form{padding:clamp(23px,5vw,36px);position:relative}
+#dashboardInfo .iconBtn{position:absolute;right:14px;top:14px}
+#dashboardInfo h2{margin:24px 0 12px;font-size:clamp(25px,5vw,32px);line-height:1.16;letter-spacing:-.05em}
+#dashboardInfo p{color:var(--sub);margin-bottom:24px;line-height:1.6}
+#dashboardInfo :focus-visible{outline-color:var(--ll-focus)}
+@media(max-width:600px) and (orientation:portrait){
+ #cinema{width:min(96vw,calc((100dvh - 146px)*.8))}
+ #movie{aspect-ratio:4/5}
+}

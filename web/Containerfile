@@ -13,6 +13,8 @@ WORKDIR /app
 ENV NODE_ENV=production PORT=8080
 COPY --from=build /src/server.mjs ./
 COPY web/index.html web/app.js web/styles.css web/
+# Die Landingpage unter "/". Das Dashboard liegt unter "/app/".
+COPY web/site web/site
 # Projekte liegen in /app/data. Ohne Volume an dieser Stelle sind sie nach jedem Deploy weg.
 RUN mkdir data && chown 1000:1000 data
 USER 1000

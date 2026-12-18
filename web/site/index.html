@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="description" content="law.lock tracks changes in Austrian law for webshop teams. Try the interactive replay with a sample GitHub repository or website.">
+<title>law.lock · Laws change. Code doesn’t.</title>
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="styles/style.css">
+<link rel="stylesheet" href="styles/motion.css">
+<link rel="stylesheet" href="styles/v3.css">
+<link rel="stylesheet" href="styles/case.css">
+<link rel="stylesheet" href="styles/midnight.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="mark" viewBox="0 0 36 40"><g fill="none" stroke="none">
+ <path d="M8 16v-4a10 10 0 0 1 20 0v4" stroke="#6040E1" stroke-width="4"/>
+ <rect x="1" y="13" width="34" height="26" rx="6" fill="#6040E1"/>
+ <path d="m11.8 22-5 4 5 4m12.4-8 5 4-5 4M20.2 19.8l-4.4 12.4" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.55"/>
+</g></symbol>
+<symbol id="watch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.25" stroke-width="1.65"/><path d="M10 8v8l6-4z" fill="currentColor" stroke="currentColor" stroke-width="1"/></symbol>
+<symbol id="trace" viewBox="0 0 49 18"><g stroke-width="1.25"><path d="M1 3h16q2 0 4 2l3 3q2 2 4 2h20"/><path d="M1 6h16q2 0 4 2l3 3q2 2 4 2h20"/><path d="M1 9h16q2 0 4 2l3 3q2 2 4 2h20"/></g></symbol>
+<symbol id="git" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.11.79-.25.79-.56v-2.15c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.69-1.29-1.69-1.06-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.71 1.26 3.38.97.1-.75.4-1.26.74-1.55-2.58-.29-5.3-1.29-5.3-5.73 0-1.27.46-2.31 1.2-3.12-.12-.3-.52-1.48.12-3.08 0 0 .99-.32 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.51 3.19-1.19 3.19-1.19.64 1.6.24 2.78.12 3.08.75.81 1.2 1.85 1.2 3.12 0 4.46-2.73 5.43-5.32 5.72.42.36.79 1.07.79 2.15v3.18c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4c0-1.3 1.3-2 2.4-1.4l13 8a1.6 1.6 0 0 1 0 2.8l-13 8A1.6 1.6 0 0 1 5 20Z"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="restart" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.2 7M3 4v7h7"/></symbol>
+<symbol id="pen" viewBox="0 0 24 24"><path d="m4 15 12-12a2.1 2.1 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-7 2zM14 5l5 5M4 15l5 5"/></symbol>
+<symbol id="export" viewBox="0 0 24 24"><path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4M12 3v13m-5-5 5 5 5-5"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M10 12l-2 2 2 2m4-4 2 2-2 2"/></symbol>
+<symbol id="pr" viewBox="0 0 24 24"><circle cx="5" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M5 8v8m14 0V9a4 4 0 0 0-4-4h-4m3-3-3 3 3 3"/></symbol>
+<symbol id="web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M3 12h18"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/></symbol>
+<symbol id="issue" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><circle cx="12" cy="12" r="2.8" fill="currentColor" stroke="none"/></symbol>
+<symbol id="repo" viewBox="0 0 24 24"><path d="M20 22H6a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3h14zM3 19a3 3 0 0 1 3-3h14M8 6v5"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+<symbol id="law" viewBox="0 0 24 24"><path d="M8 3H4v18h16V3h-4M8 3h8v4H8zM8 11h8m-8 4h6"/></symbol>
+<symbol id="arrowup" viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+</defs></svg>
+<a class="skip" href="#walk">Skip to demo</a>
+<div id="site">
+<div id="top"></div>
+<header class="mast">
+<div class="wrap bar">
+  <a class="brand" href="#top" aria-label="law.lock home"><svg class="ico" aria-hidden="true"><use href="#mark"></use></svg><span>law<b>.</b>lock</span></a>
+  <nav id="links" aria-label="Main navigation">
+    <a href="#film">Film</a><a href="#walk">How it works</a><a href="#case">Case study</a><a href="#fixes">Pull requests</a><a href="#team">Team</a><a href="#faq">FAQ</a>
+  </nav>
+  <div class="bar-right"><a class="dashboard-link headerlink" href="#dashboard">Open dashboard <svg class="ico" aria-hidden="true"><use href="#out"></use></svg></a>
+  <button class="iconBtn" aria-expanded="false" aria-label="Open menu" aria-controls="links" id="navButton"><svg class="ico" aria-hidden="true"><use href="#menu"></use></svg></button></div>
+</div>
+<div class="readRail" aria-hidden="true">
+ <div class="readSpan">
+  <span class="readOrigin">§</span>
+  <div class="readRoad">
+   <div class="readWire"></div>
+   <div class="readLength"><span class="readWire"></span></div>
+   <span class="readHead"></span>
+  </div>
+  <svg class="readLock" viewBox="0 0 42 46" fill="none">
+   <defs>
+    <linearGradient id="lockGlass" x1="0" x2="0.84" y1="0" y2="1">
+     <stop stop-color="#b079ff"/><stop offset=".26" stop-color="#8455fa"/><stop offset=".75" stop-color="#6040e1"/><stop offset="1" stop-color="#4821be"/>
+    </linearGradient>
+    <linearGradient id="lockChrome" x1="0" x2="1"><stop stop-color="#493983"/><stop offset=".24" stop-color="#9480db"/><stop offset=".44" stop-color="#aca3dd"/><stop offset=".74" stop-color="#6040e1"/><stop offset="1" stop-color="#473583"/></linearGradient>
+   </defs>
+   <g transform="translate(3 5)">
+    <path class="shackle" d="M8 16v-4a10 10 0 0 1 20 0v9" stroke="url(#lockChrome)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="1" y="13" width="34" height="26" rx="6" fill="url(#lockGlass)"/>
+    <path d="M2 24v-4q0-6 6-6h20q6 0 6 6" stroke="#f3edff" stroke-width="1" opacity=".65"/>
+    <path d="m11.8 22-5 4 5 4m12.4-8 5 4-5 4M20.2 19.8l-4.4 12.4" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.55"/>
+   </g>
+  </svg>
+ </div>
+</div>
+</header>
+<div class="opening">
+<div id="hero" class="wrap hero" data-group="Introduction">
+  <div class="intro">
+    <div class="flag"><svg class="ico" aria-hidden="true"><use href="#trace"></use></svg> <span data-copy="Audience">For Austrian webshops</span></div>
+    <h1><span data-copy="Headline, first line">Laws change.</span><span data-copy="Headline, second line">Code doesn’t.</span></h1>
+    <p data-copy="Description">Connect a repository or website once. When Austrian law changes, law.lock shows your team which page or line of code to review.</p>
+    <div class="heroBtns"><a class="btn primary" href="#walk" id="start">Try the demo <svg class="ico" aria-hidden="true"><use href="#arrow"></use></svg></a>
+      <button class="film-open byline" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#watch"></use></svg> Watch the film</button>
+    </div>
+  </div>
+<div class="optic">
+    <img class="art" alt="Violet glass padlock linking a legal provision to the code under review" width="1402" height="1122" src="assets/glass-lock.png" fetchpriority="high">
+  <svg viewBox="0 0 1402 1122" aria-hidden="true" focusable="false" class="opticLight">
+   <defs>
+    <radialGradient id="iris"><stop stop-color="#fff"/><stop offset=".1" stop-color="#fff"/><stop offset=".28" stop-color="#f8d5ff" stop-opacity=".85"/><stop offset="1" stop-color="#ebceff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sheen"><stop stop-color="white" stop-opacity="0"/><stop offset=".52" stop-color="#fff" stop-opacity=".48"/><stop offset=".65" stop-color="#ffeefd" stop-opacity=".15"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+    <clipPath id="lockFace"><path d="M500 530Q500 443 560 432L904 379Q953 374 953 436V631Q953 697 894 707L557 756Q501 761 501 695Z"/></clipPath>
+    <path id="inWire" d="M277 945H366Q373 945 381 941L433 919Q446 914 446 903V856"/>
+    <path id="outWire" d="M928 856V904Q928 915 939 920L996 944Q1004 948 1010 948H1126"/>
+   </defs>
+   <g clip-path="url(#lockFace)"><path id="reflection" d="M0 308H254L70 780H-184Z" fill="url(#sheen)"/></g>
+   <g id="inSpark"><circle r="49" fill="url(#iris)"/><circle r="6" fill="white"/></g>
+   <g id="outSpark"><circle r="49" fill="url(#iris)"/><circle r="6" fill="white"/></g>
+  </svg>
+</div>
+</div>
+</div>
+<main>
+<div class="pair">
+ <section id="dashboard" class="panel dash" data-group="Dashboard" aria-label="Shop dashboard preview">
+  <div class="topline"><span data-copy="Preview label">Dashboard preview</span>
+    <a class="dashboard-link more" href="#dashboard">Open dashboard <svg class="ico" aria-hidden="true"><use href="#out"></use></svg></a>
+  </div>
+  <div class="panelCopy"><h2 data-copy="Preview heading">Can customers withdraw online?</h2>
+   <p data-copy="Preview description">The public page has no withdrawal option. Could it be in the customer account or somewhere else?</p>
+  </div>
+  <div class="shop">
+    <div class="shopHead"><span>Linde Keramik</span><small>Sample shop</small></div>
+    <div class="product"><img class="cup" src="assets/cup.svg" alt="" width="600" height="462"><div><b>Sand cup</b><span>€28.00</span></div></div>
+    <div class="location"><span class="edge"></span><strong>Help &amp; returns</strong><em id="example" hidden>Withdraw from contract</em></div>
+  </div>
+  <div class="switchrow">
+    <div class="switch" role="group" aria-label="Compare the sample shop"><button aria-pressed="true" aria-controls="example">Current</button><button aria-pressed="false" aria-controls="example">Example</button></div>
+    <span id="demoState" role="status">Area under review</span>
+  </div>
+  <div class="dashNote"><span data-copy="Dashboard note">This preview uses a sample shop.</span></div>
+ </section>
+ <section id="film" class="film panel" data-group="Product film" aria-label="Product film">
+  <div class="topline"><span data-copy="Film label">Product film</span><span class="duration">0:20</span></div>
+  <button class="film-open scene" aria-label="Play Midnight, the 20-second law.lock film" aria-haspopup="dialog">
+   <img class="midnightStill" src="film/poster.jpg" alt="The law changed. Your code didn’t." width="1920" height="1080" decoding="async">
+  </button>
+  <div class="controls"><button class="film-open" aria-haspopup="dialog"><span><svg class="ico" aria-hidden="true"><use href="#play"></use></svg></span> Watch the film</button>
+    <span data-copy="Film caption">From a new rule to a GitHub issue</span>
+  </div>
+ </section>
+</div>
+<section class="contrast wrap" id="contrast" data-group="Before and after" aria-labelledby="contrastTitle">
+  <div><div class="eyeline"><svg class="ico" aria-hidden="true"><use href="#trace"></use></svg> <span data-copy="Comparison label">A change outside GitHub</span></div>
+  <h2 id="contrastTitle" data-copy="Comparison heading">The code still passes every test.</h2></div>
+  <div class="compareLines">
+    <article><span><svg class="ico" aria-hidden="true"><use href="#file"></use></svg></span><div><h3 data-copy="Before label">Without law.lock</h3><p data-copy="Before text">The shop ships the same checkout. Someone has to notice the new rule, work out which orders it covers and find the code.</p></div></article>
+    <article><span><svg class="ico" aria-hidden="true"><use href="#issue"></use></svg></span><div><h3 data-copy="After label">With law.lock</h3><p data-copy="After text">The agent matches the rule to the saved shop profile. It asks about anything it can’t verify, then points the team to the affected page or line.</p></div></article>
+  </div>
+</section>
+<section id="walk" class="walk block" data-group="Interactive walkthrough" aria-labelledby="howTitle">
+  <div class="wrap">
+    <div class="walkHead">
+      <div><div class="eyeline"><svg class="ico" aria-hidden="true"><use href="#trace"></use></svg> <span data-copy="Demo label">Interactive demo</span></div>
+      <h2 id="howTitle" data-copy="Walkthrough heading">Follow a law into the shop.</h2></div>
+      <p data-copy="Walkthrough overview">Scan Linde Keramik once. Replay a real change in Austrian law and see what your team receives.</p>
+    </div>
+    <div id="demoEntry" tabindex="-1" role="group" aria-label="Interactive demo with a sample shop">
+    <div id="circuit" role="img" aria-label="Example replay. Section 13a FAGG points to line 86 of orders.tsx.">
+  <div class="fromLaw"><small>Replay example</small><span>§ 13a FAGG</span></div>
+  <div class="cable">
+    <svg class="fiber" width="100%" height="100%" aria-hidden="true" fill="none" stroke-linecap="round">
+      <defs>
+        <linearGradient id="spectrum" x1="0" x2="1"><stop stop-color="#9872ff"/><stop offset=".28" stop-color="#5735e0"/><stop offset=".49" stop-color="#a577fe"/><stop offset=".75" stop-color="#6040e1"/><stop offset="1" stop-color="#7352fa"/></linearGradient>
+        <radialGradient id="ray"><stop stop-color="#fff"/><stop offset=".075" stop-color="#fff"/><stop offset=".18" stop-color="#9d71ff"/><stop offset=".36" stop-color="#9066ff" stop-opacity=".54"/><stop offset="1" stop-color="#b39fff" stop-opacity="0"/></radialGradient>
+        <path id="cablePath" pathLength="1"/>
+        <g id="cores"><use href="#cablePath" y="-5"/><use href="#cablePath"/><use href="#cablePath" y="5"/></g>
+      </defs>
+      <use href="#cores" stroke="#d7d2ef" stroke-width="1.25"/>
+      <use href="#cores" id="current" stroke="url(#spectrum)" stroke-width="1.55" stroke-dasharray="1" stroke-dashoffset="0"/>
+      <g id="spark"><circle r="24" fill="url(#ray)"/><circle r="3" fill="white"/></g>
+    </svg>
+    <div class="processor">
+      <svg viewBox="-110 -101 220 202" aria-hidden="true">
+       <defs>
+        <linearGradient id="sideUV"><stop stop-color="#6040e1"/><stop offset=".04" stop-color="#ccbbff"/><stop offset=".31" stop-color="#8d62f4"/><stop offset=".46" stop-color="#5125c8"/><stop offset=".53" stop-color="#a875ff"/><stop offset=".8" stop-color="#5524ae"/><stop offset=".97" stop-color="#bdacff"/><stop offset="1" stop-color="#8160fc"/></linearGradient>
+        <linearGradient id="faceUV" x1=".03" y1=".1" x2=".88" y2="1"><stop stop-color="#dbbaff"/><stop offset=".21" stop-color="#ad81ff"/><stop offset=".55" stop-color="#7144f2"/><stop offset=".85" stop-color="#5832ce"/><stop offset="1" stop-color="#a576ff"/></linearGradient>
+        <linearGradient id="edgeUV" x1=".2" y1=".05" x2=".3" y2="1"><stop stop-color="#9a7efa"/><stop offset=".36" stop-color="#efeaff"/><stop offset=".94" stop-color="#aa84ff"/><stop offset="1" stop-color="#fbf8ff"/></linearGradient>
+        <path id="plateFace" d="M-78 -9L-17 -43Q0 -53 17 -43L78 -9Q94 0 78 9L17 43Q0 53 -17 43L-78 9Q-94 0 -78 -9Z"/>
+        <path id="plateSides" d="M-86 0L-86 9Q-86 14 -78 19L-17 53Q0 63 17 53L78 19Q86 14 86 9V0L0 28Z"/>
+        <g id="pane"><use href="#plateSides" fill="url(#sideUV)" fill-opacity=".29" stroke="#916de2"/><use href="#plateFace" fill="#efeaff" fill-opacity=".68" stroke="url(#edgeUV)" stroke-width="1.6"/><use href="#plateFace" fill="none" stroke="white" transform="scale(.935)"/></g>
+       </defs>
+       <g id="bottomPane"><use href="#pane" y="22"/></g>
+       <g id="middlePane"><use href="#pane" y="0"/></g>
+       <g id="topPane">
+        <g transform="translate(0 -22)">
+          <use href="#plateSides" fill="url(#sideUV)" stroke="#6235ce"/>
+          <use href="#plateFace" fill="url(#faceUV)" stroke="url(#edgeUV)" stroke-width="2"/>
+          <use href="#plateFace" transform="scale(.95)" stroke="#eee5ff" stroke-opacity=".68" stroke-width="1.4" fill="none"/>
+          <path d="M-21 -10L-37 0L-21 10M21 -10L37 0L21 10M10 -15L-10 15" stroke="#fff" stroke-width="6.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+        </g>
+       </g>
+      </svg>
+    </div>
+  </div>
+  <div class="toCode"><small id="hitLabel">Code location</small><code id="hitValue">orders.tsx:86</code></div>
+</div>
+    <div class="journey" id="journey">
+      <div class="track" role="group" aria-label="Demo stages">
+        <button data-step="0"><span class="count">01</span><span><strong data-copy="Step 1">Choose a source</strong><span data-copy="Source description">Scan the code in a repository or the public pages of a shop.</span></span></button>
+        <button data-step="1"><span class="count">02</span><span><strong data-copy="Step 2">Save your feedback</strong><span data-copy="Profile description">Check the law.lock profile and answer a question the scan can’t resolve.</span></span></button>
+        <button data-step="2"><span class="count">03</span><span><strong data-copy="Step 3">Replay the change</strong><span data-copy="Replay description">The agent checks daily RISmax updates against the profile, even when the code stays the same.</span></span></button>
+        <button data-step="3"><span class="count">04</span><span><strong data-copy="Step 4">See what needs review</strong><span data-copy="Finding description">Review a GitHub issue, a website report or an open question. Share the context with your agent.</span></span></button>
+      </div>
+      <div class="mobileSummary"><strong></strong><p></p></div>
+      <div class="desk" id="desk">
+        <div class="deskHead"><span class="flex"><svg class="ico" aria-hidden="true"><use href="#mark"></use></svg><strong>law.lock</strong><span class="divider"></span><span>Simulation</span></span><button class="minor" id="reset"><svg class="ico" aria-hidden="true"><use href="#restart"></use></svg> Reset</button></div>
+        <div id="view" tabindex="-1"></div>
+        <div id="activity" role="status" class="sr"></div>
+      </div>
+    </div>
+    </div>
+    <p class="offline">Local simulation · No external scans or GitHub writes · No legal advice</p>
+  </div>
+</section>
+<section class="wrap fieldCase" id="case" data-group="Austrian case study" aria-labelledby="caseTitle">
+ <div class="caseLead">
+  <div>
+   <div class="eyeline"><svg class="ico" aria-hidden="true"><use href="#trace"></use></svg> <span data-copy="Case label">Public case study · Austria</span></div>
+   <h2 id="caseTitle" data-copy="Case headline">One shop. Four checks.</h2>
+   <p data-copy="Case introduction">Imagine ordering a standard model car from fahr(T)raum in Mattsee. What would an Austrian shopper learn from the public terms?</p>
+  </div>
+  <div class="caseSource">
+   <span>Terms dated 2 Jan 2014<br>Reviewed 18 Dec 2026</span>
+   <a class="headerlink" href="https://www.fahrtraum.at/shop/agb_oesterreich/" target="_blank" rel="noopener noreferrer">Open shop terms <svg class="ico" aria-hidden="true"><use href="#out"></use></svg></a>
+  </div>
+ </div>
+ <div class="caseSwitch" role="group" aria-label="Select a review topic">
+   <button aria-pressed="true" aria-controls="comparison"><small>01</small>Withdrawal period</button>
+   <button aria-pressed="false" aria-controls="comparison"><small>02</small>Online withdrawal</button>
+   <button aria-pressed="false" aria-controls="comparison"><small>03</small>Delivery risk</button>
+   <button aria-pressed="false" aria-controls="comparison"><small>04</small>Return packaging</button>
+ </div>
+ <div id="comparison" aria-live="polite" aria-atomic="true"></div>
+ <div class="caseTools">
+   <button class="btn primary" id="toggleCheck" aria-controls="textLab" aria-expanded="false">Check shop text <svg class="ico" aria-hidden="true"><use href="#file"></use></svg></button>
+   <button class="minor" id="exportCase"><svg class="ico" aria-hidden="true"><use href="#export"></use></svg> Download case brief</button>
+   <details class="scopeCheck"><summary>What we checked</summary>
+    <p>We reviewed public HTML and links on 18 December 2026. The linked terms bear the date 2 January 2014. We did not place an order, access an account, test the checkout or inspect private links. The shop may have changed since then.</p>
+    <div id="checkedPages"></div>
+   </details>
+ </div>
+ <div id="textLab" hidden>
+   <h3>Check the wording yourself.</h3>
+   <p>Open the <a target="_blank" rel="noopener noreferrer" href="https://www.fahrtraum.at/shop/agb_oesterreich/">shop terms <svg class="ico" aria-hidden="true"><use href="#out"></use></svg></a> and paste public text from clauses 4 and 8. This local check looks for specific German phrases and cannot assess legal compliance. Your text stays in this tab and is excluded from downloads.</p>
+   <label for="textEvidence">Public text only</label>
+   <textarea id="textEvidence" placeholder="Paste German shop text or load the saved excerpts." maxlength="80000" rows="4" autocomplete="off" spellcheck="false"></textarea>
+   <div class="reviewButtons"><button id="runText" class="btn primary" disabled>Compare wording <svg class="ico" aria-hidden="true"><use href="#arrow"></use></svg></button><button id="loadText" class="minor">Load excerpts</button><button id="clearText" class="minor">Clear</button></div>
+   <div id="textResult" role="status" hidden></div>
+ </div>
+ <p class="caseLimit" data-copy="Scope note">Independent review of public pages. No affiliation, legal advice or finding of a violation. The interactive Linde Keramik demo uses fictional data.</p>
+</section>
+
+<section class="fixes block" id="fixes" data-group="Pull requests">
+  <div class="wrap fix-grid">
+    <div class="fix-copy">
+      <div class="eyeline"><svg class="ico" aria-hidden="true"><use href="#pr"></use></svg> <span data-copy="PR label">A separate checkout example</span></div>
+      <h2 data-copy="PR heading">When can law.lock propose a fix?</h2>
+      <p class="lead" data-copy="PR description">The final checkout button says “Weiter” (Continue). The customer needs to know that clicking it means paying. Change any of the three simulated checks to see when a proposal is possible.</p>
+      <fieldset id="conditions">
+        <legend class="sr">Conditions for a pull request</legend>
+        <label><input type="checkbox" role="switch"><span>The law specifies the value or wording for this case.</span></label>
+        <label><input type="checkbox" checked role="switch"><span>The exact code location is known.</span></label>
+        <label><input type="checkbox" checked role="switch"><span>All tests pass.</span></label>
+      </fieldset>
+    </div>
+    <div>
+      <div class="patch">
+        <div class="patchHead"><span class="flex"><svg class="ico" aria-hidden="true"><use href="#file"></use></svg> <code>src/checkout.tsx</code></span><span>Example</span></div>
+        <div class="patchBody" id="patchBody" aria-live="polite"></div>
+      </div>
+      <p class="cite"><a href="https://ris.bka.gv.at/Dokumente/Bundesnormen/NOR40279254/NOR40279254.html" target="_blank" rel="noopener">§ 8(2) FAGG <svg class="ico" aria-hidden="true"><use href="#out"></use></svg></a> gives one example of a payment label and allows equally clear alternatives. Your team decides what to accept. law.lock never merges code.</p>
+    </div>
+  </div>
+</section>
+<section class="team block" id="team" data-group="Team">
+  <div class="wrap duo">
+    <figure>
+      <button id="enlarge" aria-label="View full team photo"><img id="photo" width="2100" height="1575" loading="lazy" src="assets/team-vienna.jpg" alt="The two creators of law.lock at the Grok Build Hackathon in Vienna"><span><svg class="ico" aria-hidden="true"><use href="#expand"></use></svg></span></button>
+      <figcaption><span><svg class="ico" aria-hidden="true"><use href="#pin"></use></svg> <span data-copy="Photo caption">Grok Build Hackathon, Vienna</span></span><span data-copy="Photo date">18 Dec 2026</span></figcaption>
+    </figure>
+    <div class="people">
+      <div class="eyeline"><svg class="ico" aria-hidden="true"><use href="#mark"></use></svg> <span data-copy="Team label">The team behind law.lock</span></div>
+      <h2 data-copy="Team heading">Michail &amp; Ari</h2>
+      <p class="quote" data-copy="Team statement">Dependabot watches packages. What watches the laws our code depends on?</p>
+      <p class="lead" data-copy="Team story">We built law.lock at the Grok Build Hackathon in Vienna. We started with Austrian webshops because a change in the law can reach all the way down to the words on a checkout button.</p>
+      <a class="source" href="https://github.com/ari-ayvazyan/law.lock" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#git"></use></svg> View on GitHub <svg class="ico" aria-hidden="true"><use href="#out"></use></svg></a>
+    </div>
+  </div>
+</section>
+<section class="wrap info" id="progress" data-group="Project updates">
+  <div class="split">
+    <h2 data-copy="Updates heading">Project notes</h2>
+    <div id="updates">
+      <article><span data-field="Label">18 Dec 2026</span><h3 data-field="Heading">Austrian webshop demo</h3><p data-field="Description">Replay the legal change in the walkthrough, then download the result for a coding agent.</p></article>
+    </div>
+  </div>
+</section>
+<section class="wrap info" id="faq" data-group="FAQ">
+  <div class="split">
+    <h2 data-copy="FAQ heading">Questions</h2>
+    <div id="questions">
+      <details><summary><span data-field="Question">What if I only have a website URL?</span><svg class="ico" aria-hidden="true"><use href="#plus"></use></svg></summary><p data-field="Answer">The agent looks at the pages a visitor can see and reports the affected page and element. The project profile stays with law.lock. Linking a repository also gives you a GitHub issue. With a repository scan, the file lives under version control in your project and findings point to a file and line.</p></details>
+      <details><summary><span data-field="Question">How does law.lock know when to check again?</span><svg class="ico" aria-hidden="true"><use href="#plus"></use></svg></summary><p data-field="Answer">After the first scan, law.lock keeps the shop’s profile and compares it with new and amended laws. RISmax provides dated versions of Austrian law and updates its collection daily. A change to a relevant law triggers a new check, even if nobody changed the code.</p></details>
+      <details><summary><span data-field="Question">What happens to my answers?</span><svg class="ico" aria-hidden="true"><use href="#plus"></use></svg></summary><p data-field="Answer">An answer stays valid until the law it relates to changes. Then law.lock asks again. If a necessary fact is missing, the check stays marked “Cannot determine” until your team clarifies it.</p></details>
+      <details><summary><span data-field="Question">Can my own coding agent handle an issue?</span><svg class="ico" aria-hidden="true"><use href="#plus"></use></svg></summary><p data-field="Answer">Yes. Download the JSON brief at the end of the demo, or look for the law.lock label in GitHub. Each issue records the legal provision, effective date, location in the code, source link and expected behavior. When there is no clear fix, your team can use that context with its own agent.</p></details>
+      <details><summary><span data-field="Question">Does law.lock guarantee compliance?</span><svg class="ico" aria-hidden="true"><use href="#plus"></use></svg></summary><p data-field="Answer">No. The project helps teams review changes. It never merges code or provides legal advice. The initial scope covers Austrian webshops. Further countries are planned for later.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot"><a class="brand" href="#top" aria-label="law.lock home"><svg class="ico" aria-hidden="true"><use href="#mark"></use></svg><span>law<b>.</b>lock</span></a>
+  <span data-copy="Footer">Vienna, Austria</span>
+  <a class="minor" href="#top">Back to top <svg class="ico" aria-hidden="true"><use href="#arrowup"></use></svg></a></div>
+</footer>
+</div>
+<dialog id="detail" aria-label="Michail and Ari in Vienna"><form method="dialog"><button class="iconBtn" aria-label="Close photo"><svg class="ico" aria-hidden="true"><use href="#x"></use></svg></button></form><div id="fullPhoto"></div></dialog>
+<dialog id="dashboardInfo" aria-labelledby="dashboardTitle" aria-describedby="dashboardCopy">
+  <form method="dialog">
+    <button class="iconBtn" type="submit" aria-label="Close preview"><svg class="ico" aria-hidden="true"><use href="#x"></use></svg></button>
+    <div class="flag"><svg class="ico" aria-hidden="true"><use href="#trace"></use></svg> law.lock</div>
+    <h2 id="dashboardTitle">Dashboard preview</h2>
+    <p id="dashboardCopy">The full dashboard isn’t connected here yet. Try the interactive demo to see how law.lock finds a missing withdrawal option.</p>
+    <a class="btn primary" href="#walk" id="dashboardDemo">Try the demo <svg class="ico" aria-hidden="true"><use href="#arrow"></use></svg></a>
+  </form>
+</dialog>
+<dialog id="cinema" aria-label="law.lock product film">
+ <div class="cinemaBar"><span class="flex"><svg class="ico" aria-hidden="true"><use href="#mark"></use></svg> law.lock</span><a class="minor landscape" href="#walk">Try the demo <svg class="ico" aria-hidden="true"><use href="#arrow"></use></svg></a><button class="iconBtn" id="closeFilm" aria-label="Close film"><svg class="ico" aria-hidden="true"><use href="#x"></use></svg></button></div>
+ <video id="movie" controls playsinline preload="none" aria-label="Midnight. How law.lock turns a change in Austrian law into a GitHub issue." poster="film/poster.jpg">
+   <source media="(max-width:600px) and (orientation:portrait)" type="video/mp4" src="film/midnight-mobile.mp4">
+   <source type="video/mp4" src="film/midnight.mp4">
+   <track label="English" kind="captions" srclang="en" data-src="film/english.vtt">
+   <a href="film/midnight.mp4">Watch the film</a>
+ </video>
+ <div class="movieEnd"><small id="movieMessage" role="status">Illustrative replay · Music and on-screen text</small><a class="minor" id="toDemo" href="#walk">Try the demo <svg class="ico" aria-hidden="true"><use href="#arrow"></use></svg></a></div>
+</dialog>
+<!-- Font licenses are included in assets/. -->
+<script defer src="config.js"></script>
+<script defer src="scripts/engine.js"></script>
+<script defer src="scripts/app.js"></script>
+<script defer src="scripts/agent.js"></script>
+<script defer src="scripts/public-case.js"></script>
+<script defer src="scripts/case-ui.js"></script>
+<script defer src="scripts/motion.js"></script>
+<script defer src="scripts/connections.js"></script>
+</body>
+</html>

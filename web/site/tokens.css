@@ -1,0 +1,35 @@
+/* law.lock — Gestaltungsvorschlag 01. Werte für helle Arbeitsflächen und dunkle Filmeinstellungen. */
+@font-face{font-family:"Plus Jakarta Sans";src:url(assets/PlusJakartaSans.woff2) format("woff2");font-style:normal;font-weight:200 800;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(assets/IBMPlexMono-Regular.ttf) format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Serif";src:url(assets/IBMPlexSerif-Regular.ttf) format("truetype");font-style:normal;font-weight:400;font-display:swap}
+:root{
+ --ll-white:#FFFFFF;
+ --ll-paper:#F7F7FC;
+ --ll-ink:#191932;
+ --ll-sub:#565971;
+ --ll-violet:#6040E1;
+ --ll-hover:#4F2DC6;
+ --ll-focus:#5330C8;
+ --ll-tint:#EFEBFF;
+ --ll-line:#DDDDEA;
+ --ll-night:#100E22;
+ --ll-light:#C7B9FF;
+ --ll-warning:#824600;
+ --ll-warning-bg:#FFF2DA;
+ --ll-error:#A62640;
+ --ll-error-bg:#FFEDF0;
+ --ll-success:#096548;
+ --ll-success-bg:#E4F6EE;
+ --ll-sans:"Plus Jakarta Sans","Avenir Next",Arial,sans-serif;
+ --ll-mono:"IBM Plex Mono",Menlo,monospace;
+ --ll-serif:"IBM Plex Serif",Georgia,serif;
+ --ll-unit:4px;
+ --ll-radius-control:8px;
+ --ll-radius-panel:12px;
+ --ll-hit:48px;
+ --ll-state:160ms;
+ --ll-trace:480ms;
+ --ll-film:6400ms;
+ --ll-ease:cubic-bezier(.22,.7,.25,1);
+}
+@media(prefers-reduced-motion:reduce){:root{--ll-state:0ms;--ll-trace:0ms;--ll-film:0ms}}

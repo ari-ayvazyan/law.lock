@@ -1,0 +1,130 @@
+/* The reading indicator lives in the header and never takes events. */
+:root{--mast-size:84px;--rail-end:clamp(23px,3vw,60px)}
+html{scroll-padding-top:calc(var(--mast-size) + 22px)}
+#top{height:0}
+.mast{position:sticky;top:0;z-index:10;isolation:isolate;background:#fff}
+.mast.travel{background:rgba(255,255,255,.965);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 6px 21px -12px #29186028}
+.mast .bar{height:var(--mast-size)}
+.readRail{pointer-events:none;position:absolute;z-index:3;inset:auto 0 0;height:0;opacity:0;transition:opacity 160ms ease}
+.travel .readRail{opacity:1}
+.readSpan{position:absolute;inset:-1px var(--rail-end) auto;height:1px;display:flex;align-items:center}
+.readOrigin,.readLock{position:absolute;background:white;box-shadow:0 1px 5px #34207415,0 0 0 1px #e6e2fc}
+.readOrigin{left:0;display:grid;place-items:center;bottom:-13px;width:26px;height:26px;color:var(--ll-violet);font:20px/1 var(--serif);border-radius:50%}
+.readLock{right:0;bottom:-18px;height:38px;width:38px;padding:3px 4px 5px;border-radius:11px;overflow:visible}
+.shackle{transform-origin:28px 18px;transform:rotate(21deg);transition:transform 300ms cubic-bezier(.27,.78,.26,1)}
+.arrived .shackle{transform:rotate(0)}
+.arrived .readLock{box-shadow:0 0 0 1px #d2c7ff,0 2px 14px #6040e144}
+.readRoad{position:absolute;inset:0 38px 0 26px;--read:0%;align-self:center}
+.readWire{position:absolute;left:0;top:-1px;width:100%;height:2px;background:#e6e3f3}
+.readWire:before,.readWire:after{content:'';position:absolute;top:-3px;width:100%;height:1px;background:inherit;opacity:.62}
+.readWire:after{top:4px}
+.readLength{position:absolute;inset:-6px 0;clip-path:inset(0 calc(100% - var(--read)) 0 0)}
+.readLength .readWire{top:5px;background:linear-gradient(90deg,#9c76ff,#5a35de 38%,#9453ff 74%,#6040e1)}
+.readHead{position:absolute;left:var(--read);width:10px;height:10px;top:-4.5px;margin-left:-5px;border-radius:50%;border:2px solid #7749fe;background:#fff;box-shadow:0 0 3px 1px white,0 0 10px 3px #8c62ff9c,0 0 25px 6px #b395ff55}
+.readHead:before{content:'';position:absolute;right:5px;top:2px;height:2px;width:min(88px,var(--run,0px));background:linear-gradient(90deg,transparent,#d9bcff 74%,white);box-shadow:0 0 7px #c5a6ffa1}
+.arrived .readHead{opacity:0}
+.readRoad::before,.readRoad::after{content:'';position:absolute;top:-.5px;width:var(--rail-end);height:1px;background:#eeeafc}
+.readRoad::before{left:calc(-26px - var(--rail-end))}.readRoad::after{right:calc(-38px - var(--rail-end))}
+#links a{position:relative}
+#links a:after{content:'';position:absolute;inset:auto 0 6px;height:2px;border-radius:2px;background:var(--deep);transform:scaleX(0);transform-origin:left;transition:transform .28s var(--ll-ease)}
+#links a[aria-current]{color:var(--ll-violet)}
+#links a[aria-current]:after,#links a:hover:after{transform:scaleX(1)}
+body.editing .mast{position:relative;background:white;box-shadow:none}
+body.editing .readRail{visibility:hidden}
+html:has(body.editing){scroll-padding-top:12px}
+#site .bar:has(nav.open){z-index:7}
+/* Light travels along the conductors already drawn into the original lock. */
+.optic{position:relative;isolation:isolate;min-width:0}
+.optic .art{width:100%}
+.opticLight{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+.heroBtns a .ico,.headerlink .ico,.more .ico{transition:translate .24s var(--ll-ease)}
+.heroBtns a:hover .ico{translate:0 3px}
+.headerlink:hover .ico,.more:hover .ico{translate:2px -2px}
+/* A short illustrated transition. The middle component is drawn in three layers. */
+#circuit{position:relative;isolation:isolate;display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:0;align-items:center;margin:clamp(20px,2.4vw,36px) 0;color:var(--ll-ink);height:clamp(176px,15vw,220px)}
+#circuit:before{content:"";position:absolute;inset:0 -1%;z-index:-1;background:radial-gradient(circle,#cdc7eb 0.8px,transparent 1px) center/18px 18px;mask-image:radial-gradient(ellipse 42% 72% at 50% 50%,#0009,transparent);-webkit-mask-image:radial-gradient(ellipse 42% 72% at 50% 50%,#0009,transparent)}
+#circuit .fromLaw,#circuit .toCode{display:grid;gap:6px;align-items:center;position:relative;white-space:nowrap;line-height:1.24}
+.fromLaw{padding-right:clamp(16px,2vw,32px)}
+.toCode{padding:8px 0 8px clamp(16px,1.8vw,32px)}
+.fromLaw span{font:400 clamp(24px,2.35vw,38px)/1.16 var(--serif);letter-spacing:-.043em}
+#circuit small{font-size:14px;color:var(--sub);font-weight:550}
+#hitValue{font:400 clamp(19px,1.65vw,27px)/1.35 var(--mono);letter-spacing:-.055em}
+.toCode:before{content:"";position:absolute;inset:0 auto 0 0;width:8px;border:2px solid var(--accent);border-right:0;border-radius:5px 0 0 5px;transform:scaleY(var(--land,1));transform-origin:center}
+.cable{width:100%;height:100%;position:relative;isolation:isolate}
+.fiber{position:absolute;inset:0;display:block;overflow:visible}
+.processor{height:100%;aspect-ratio:220/202;position:absolute;top:50%;left:50%;translate:-50% -50%;width:auto;max-width:65%;display:grid;align-items:center}
+.processor svg{overflow:visible;width:100%;height:auto;position:relative}
+.processor:before{content:'';position:absolute;top:50%;width:100%;height:36%;background:radial-gradient(ellipse closest-side,#7752ff35,transparent)}
+.walk .journey{margin-top:0}
+#spark{opacity:0}
+#circuit[data-hit] #hitValue{color:var(--ll-hover)}
+#desk,.mobileSummary,.journey{scroll-margin-top:8px}
+#site .scene:hover #lightpath{animation:none}
+#site .scene:hover #lightdot{filter:drop-shadow(0 0 7px #bdadff)}
+/* All content is visible without JS. Interactive controls have stable hit areas. */
+@media(prefers-reduced-motion:no-preference){
+ .travelling .scene #lightpath{stroke-dasharray:1;stroke-dashoffset:var(--draw,0)}
+ .travelling .scene #cue{opacity:var(--meet,1);transform:translateX(var(--cueSlide,0))}
+ .travelling .scene #lightdot{opacity:var(--glow,1)}
+ .travelling .dash .edge{transform:scaleY(var(--bracket,1))}
+ .travelling .dash .location{background:linear-gradient(to right,#ede5dc,#f6f1ea) no-repeat;background-size:var(--scan,100%) 100%}
+ .travelling .film .scene:focus-visible #cue{opacity:1;transform:none}
+ .travelling .film .scene:focus-visible #lightpath{stroke-dashoffset:0}
+ .travelling #team figure #photo{clip-path:inset(var(--matte,0) var(--matte,0) round 12px);will-change:auto}
+ .travelling #team #enlarge:focus-visible #photo{clip-path:none}
+ .travelling #team figcaption{opacity:var(--tag,1)}
+ .travelling .patch:not(.userSet) .added{background:linear-gradient(90deg,var(--ll-tint),var(--ll-tint)) no-repeat;background-size:var(--patch,100%) 100%}
+ .travelling .patch:not(.userSet) .added span{clip-path:inset(0 var(--type,0%) 0 0)}
+ .travelling .patch:not(.userSet) .diff>span:first-child{position:relative}
+ .travelling .patch:not(.userSet) .diff>span:first-child:after{content:"";width:3.58em;height:1px;background:currentColor;position:absolute;left:calc(20px + .65em);transform-origin:left;transform:scaleX(var(--cut,1))}
+ .travelling .headerlink:active,.travelling .btn:active{scale:.98}
+ .travelling #view>h3,.travelling #view>.sample,.travelling #view>.legal,.travelling #view>.finding{animation:swap .32s var(--ll-ease) backwards}
+ .travelling #view>.sample,.travelling #view>.legal,.travelling #view>.finding{animation-delay:45ms}
+ @keyframes swap{from{opacity:.42;transform:translateY(7px)}}
+ .travelling details[open] p{animation:answer .34s var(--ll-ease) backwards}
+ @keyframes answer{from{opacity:.2;transform:translateY(-7px)}}
+}
+@media(min-width:1200px){body.editing #circuit{height:162px}body.editing .fromLaw span{font-size:22px}body.editing #hitValue{font-size:17px}}
+@media(max-width:1010px){:root{--mast-size:76px}}
+@media(max-width:890px){
+ #links a:after{display:none}
+ #circuit{height:154px}
+ .mast:has(nav.open) .readRail{opacity:0}
+ .mast:has(nav.open){background:white}
+ .optic{justify-self:center;width:100%}
+}
+@media(max-width:700px){
+ :root{--mast-size:68px;--rail-end:14px}
+ .readLock{width:32px;height:32px;bottom:-16px;border-radius:9px;padding:2px 4px 4px}
+ .readOrigin{height:22px;width:22px;font-size:17px;bottom:-11px}
+ .readRoad{inset-inline:22px 32px}
+ .readRoad::before{left:calc(-22px - var(--rail-end))}.readRoad::after{right:calc(-32px - var(--rail-end))}
+ .optic{width:min(100%,412px)}
+ #circuit{height:126px;margin-block:16px}
+ .fromLaw{padding-right:9px}
+ .fromLaw span{font-size:clamp(15px,4.1vw,22px)}
+ #hitValue{font-size:clamp(12px,3.2vw,17px)}
+ #circuit small{font-size:11px}
+ .toCode{padding:4px 0 4px 9px}
+ .toCode:before{width:5px}
+ .processor{max-width:74%}
+ #circuit:before{background-size:12px 12px}
+}
+@media(max-width:360px){.fromLaw span{font-size:14px}#hitValue{font-size:11px}#circuit small{font-size:10px}.processor{max-width:84%}}
+@media(max-height:500px){
+ :root{--mast-size:52px}
+ .mast .headerlink{min-height:40px}
+ .mast #links.open{max-height:calc(100dvh - 60px);overflow:auto}
+}
+@media(prefers-reduced-motion:reduce){.readHead{box-shadow:none}.readHead:before{display:none}.readLock .shackle{transition:none}}
+
+.mast.travel .readRail:before{content:'';position:absolute;inset:-6px 0 -7px;background:white;box-shadow:0 6px 14px #1919320a}
+.readRoad{z-index:0}.readOrigin,.readLock{z-index:1}
+.readRoad::before,.readRoad::after{top:0}
+.readLock{filter:none}
+@media(max-width:700px){
+ .mast.travel .readRail:before{bottom:-15px}
+ .readLock{height:30px;width:30px;bottom:-15px}
+ .readRoad{right:30px}.readRoad::after{right:calc(-30px - var(--rail-end))}
+}
+@media(prefers-reduced-motion:reduce){*::after,*::before{transition:none!important;animation:none!important}}

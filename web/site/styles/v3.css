@@ -1,0 +1,134 @@
+/* V3. The diagram and the two inputs are a single stop on the page. */
+.dashNote{display:flex;justify-content:space-between;align-items:center;gap:4px 15px;flex-wrap:wrap;font-size:13px;color:var(--sub)}
+.originalDash,.briefActions button,.patchMeta .minor,.memory button,.filebox button,.patchMeta a{color:var(--deep)}
+.originalDash,.patchMeta a{display:inline-flex;align-items:center;gap:6px;min-height:36px;font-weight:630}
+.originalDash .ico,.patchMeta .ico{width:15px;height:15px}
+.originalDash:hover,.patchMeta a:hover{text-decoration:underline;text-underline-offset:4px}
+.contrast{display:grid;grid-template-columns:42% 49%;justify-content:space-between;align-items:center;padding:clamp(72px,7vw,118px) 0;border-bottom:1px solid var(--hair)}
+.contrast h2{max-width:13em;text-wrap:balance}
+.compareLines article{display:grid;grid-template-columns:36px 1fr;gap:18px}
+.compareLines article+article{border-top:1px solid var(--hair);margin-top:24px;padding-top:24px;color:var(--deep)}
+.compareLines article>span{display:grid;place-items:center;background:var(--paper);height:36px;border-radius:10px}
+.compareLines article+article>span{background:var(--ll-tint)}
+.compareLines p{color:var(--sub);font-size:16px;line-height:1.62;margin-top:6px}
+.compareLines h3{font-size:21px;letter-spacing:-.04em}
+#demoEntry{outline:0;scroll-margin-top:0}
+#demoEntry #circuit{height:clamp(128px,11vw,168px);margin-block:24px}
+#journey .desk{align-self:start;--pad:clamp(22px,2vw,30px)}
+#journey .track button{padding-block:19px}
+#journey .track button:disabled{color:var(--sub);cursor:default}
+#journey .track button:disabled .count{background:var(--paper);border-color:var(--hair);color:var(--sub)}
+#journey .track button:enabled:not([aria-current]):hover strong{color:var(--deep)}
+#view{min-height:0}
+#view .nextline{padding-top:20px;flex-wrap:wrap}
+#view .btn:disabled{background:var(--paper);box-shadow:inset 0 0 0 1px var(--hair);color:var(--sub);cursor:not-allowed}
+.choice{padding:0;background:white;gap:10px;margin:18px 0}
+.choice button{background:white;border:1px solid #bababf;min-height:50px}
+.choice button[aria-pressed=true]{background:var(--ll-tint);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--ll-hover)}
+.choice button:hover{border-color:var(--accent)}
+#view .scope,#view .laws,#view .savedAnswer{font-size:14px;padding:12px 18px;margin:0}
+#view .scope{font-weight:650}
+#view .laws{display:grid;gap:7px;list-style:none;padding-top:0}
+#view .laws li{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#view .laws li span:first-child{font-family:var(--serif)}
+#view .laws li span:last-child{color:var(--sub)}
+#view .laws .matched{color:var(--deep);font-weight:650}
+#view .savedAnswer{background:var(--paper);font-size:13px}
+#view summary{min-height:48px;display:list-item;padding:12px 0;color:var(--deep);font-size:14px;font-weight:640;cursor:pointer}
+#view summary:focus-visible{outline-offset:-3px}
+#view .artifact summary,#view .artifact button{padding-inline:18px}
+#view details{border-top:1px solid var(--hair)}
+#view .memory{margin-top:15px;border-bottom:1px solid var(--hair)}
+#view .memory .filebox{margin-top:0}
+#view .memory p{margin-block:14px 0}
+.briefActions{display:flex;align-items:center;flex-wrap:wrap;gap:0 20px}
+#view .briefActions+.nextline,#view #agentNote+.nextline{padding-top:10px}
+#agentNote{padding:15px;background:var(--ll-tint);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+#agentNote.agentError{background:var(--ll-error-bg);color:var(--ll-error)}
+.replayStamp{font-size:13px;color:var(--sub);margin:-4px 0 10px}
+#view .finding{margin:12px 0 0}
+#view .finding dd code{display:inline-block;font-size:13px;overflow-wrap:anywhere;max-width:100%}
+#view .linkrepo{overflow-wrap:anywhere;margin-top:4px}
+#view .linkrepo input{flex-shrink:0;width:18px;height:18px}
+#view .refs{margin-top:6px}
+#view .refs a{min-height:40px}
+#view .legal{margin-top:16px}
+#view .filebox pre{font-size:13px}
+.patchMeta{padding:18px 0 0;margin-top:16px;border-top:1px solid var(--hair);font-size:14px}
+.patchMeta .pill{margin-left:7px}
+#patchBody .patchMeta p{font-size:14px;margin:4px 0}
+#patchBody .patchMeta a{min-height:32px}
+#patchBody .patchMeta button{margin-top:6px}
+@media(max-width:890px){
+ .contrast{grid-template-columns:1fr;gap:32px}
+ .contrast h2{max-width:20em}
+ #journey .track{display:flex;flex-direction:row;gap:4px}
+ #journey .track button{display:flex;flex-direction:column;align-items:center;text-align:center;border:0;gap:5px;padding:0;position:relative}
+ #journey .track button:not(:last-child):after{content:'';position:absolute;left:calc(50% + 21px);top:16px;width:calc(100% - 38px);height:1px;background:var(--hair)}
+ #journey .track strong,#journey .track strong+span{display:none}
+ #journey .track button>span+span:before{content:attr(data-short);display:block;font-size:12px;font-weight:620}
+ #journey .mobileSummary{display:none}
+ #journey .desk{--pad:21px}
+ #demoEntry #circuit{height:116px;margin-block:16px}
+}
+@media(max-width:700px){
+ .contrast{padding-block:58px}.compareLines article{gap:13px}.compareLines p{font-size:15px}
+ .dashNote{font-size:12px}
+ #journey .desk{--pad:16px}
+ #view .stepTag{margin-bottom:7px}
+ #demoEntry #circuit{height:104px}
+ #view .scope,#view .laws,#view .savedAnswer{padding-inline:12px;font-size:13px}
+ #view .laws li{gap:4px 12px}
+ #view .filebox pre{font-size:12px}
+ #view .artifact summary,#view .artifact button{padding-inline:12px}
+ #view .choice{gap:7px;margin:14px 0}
+ #view .finding>div{grid-template-columns:1fr;gap:3px}
+ #view .finding dd{font-size:14px}
+ #view .nextline{gap:6px}
+ #view .sampleHead small{display:none}
+ #view .tree{font-size:12px}
+ #view .refs a{min-height:44px}
+ #view .intro{overflow-wrap:anywhere}
+ #view .input select{font-size:16px}
+ .offline{line-height:1.65}
+}
+@media(max-width:364px){
+ #journey .desk{--pad:13px}
+ .choice button{font-size:12px}
+ #view .nextline .minor{font-size:12px}
+ #view .tree{font-size:11.5px}
+}
+@media(max-height:520px){#demoEntry #circuit{height:80px;margin-block:8px}#journey .track{display:none}#journey{grid-template-columns:1fr}#journey .desk{--pad:11px}#journey .deskHead{padding-block:0}#view .stepTag{margin-bottom:4px}.choice{margin-block:8px}}
+#view .evidence{margin-top:12px}
+#view .evidence+.memory{margin-top:0}
+#view .evidence .tip{margin:8px 0 16px}
+.codeClip,.shopClip{border-radius:8px;border:1px solid var(--hair);display:grid;padding:15px 16px;gap:8px}
+.codeClip{font-size:14px;color:var(--sub);background:var(--paper)}
+.codeClip code{padding-left:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+#view .codeClip .marked{display:block;color:var(--deep);font-weight:400;background:var(--ll-tint);line-height:26px}
+.shopClip{background:#fffcf8;color:#54443f;font:400 18px/1.5 Georgia,serif}
+#view .shopClip .marked{color:inherit;font-weight:400;background:#f6f1ea;line-height:36px}
+.shopClip small{font:500 13px/1.6 var(--ll-sans)}
+#view .refs{margin-top:4px}
+.patchHead code{overflow-wrap:anywhere}
+@media(max-width:700px){
+ #view .legal{margin-top:12px}
+ #view .legal p{margin-top:6px}
+ #view .refs{gap:0 12px;font-size:12px}
+ #journey[data-stage="2"] #view .tip{margin-top:7px}
+ #journey[data-stage="2"] .input{margin-top:13px}
+ #journey[data-stage="2"] #view .nextline{padding-top:12px}
+ #view .filebox .scope{padding-inline:10px}
+ .codeClip{font-size:12px;padding:12px 8px}
+}
+/* Fit the replay result and actions on a typical presentation laptop. */
+@media(min-width:891px) and (max-height:870px){
+ #journey[data-stage="3"] .deskHead{padding-block:3px}
+ #journey[data-stage="3"] #view{padding-block:18px}
+ #journey[data-stage="3"] .stepTag{margin-bottom:8px}
+ #journey[data-stage="3"] .replayStamp{margin-bottom:6px}
+ #journey[data-stage="3"] .trace{margin-top:10px}
+ #journey[data-stage="3"] .finding{margin-top:6px;padding-block:12px}
+ #journey[data-stage="3"] .evidence{margin-top:6px}
+ #journey[data-stage="3"] .nextline{padding-top:4px}
+}

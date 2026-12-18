@@ -7,6 +7,9 @@ import { getProject, listProjects, saveGithubInstall } from "./bot/lib/store.js"
 
 const port = Number(process.env.PORT ?? 4173);
 const web = path.join(process.cwd(), "web");
+// Die Landingpage liegt in web/site und läuft unter "/". Das Dashboard läuft unter "/app/".
+const site = path.join(web, "site");
+const appFiles = new Set(["app.js", "styles.css"]);
 
 const server = createServer(async (request, response) => {
   try {
@@ -31,7 +34,7 @@ const server = createServer(async (request, response) => {
     if (request.method === "GET" && url.pathname === "/github/setup") {
       const installationId = Number(url.searchParams.get("installation_id"));
       if (installationId) await saveGithubInstall(installationId);
-      response.writeHead(302, { location: "/#/repos" });
+      response.writeHead(302, { location: "/app/#/repos" });
       response.end();
       return;
     }
@@ -129,7 +132,21 @@ const server = createServer(async (request, response) => {
       return json(response, { deleted: true });
     }
     if (url.pathname.startsWith("/fixture/")) return fixture(url.pathname, response);
-    return file(url.pathname, response);
+    if (url.pathname === "/app") {
+      response.writeHead(301, { location: "/app/" });
+      response.end();
+      return;
+    }
+    if (url.pathname === "/app/") return file(path.join(web, "index.html"), request, response);
+    const relative = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname).replace(/^\/+/, "");
+    if (appFiles.has(relative)) return file(path.join(web, relative), request, response);
+    const full = path.join(site, relative);
+    if (!full.startsWith(site + path.sep)) {
+      response.writeHead(403);
+      response.end();
+      return;
+    }
+    return file(full, request, response);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Fehler";
     json(response, { error: message }, 400);
@@ -140,23 +157,33 @@ server.listen(port, () => {
   console.log(`law.lock http://127.0.0.1:${port}`);
 });
 
-async function file(pathname: string, response: ServerResponse): Promise<void> {
-  const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
-  const full = path.join(web, relative);
-  if (!full.startsWith(web)) {
-    response.writeHead(403);
-    response.end();
+async function file(full: string, request: IncomingMessage, response: ServerResponse): Promise<void> {
+  let body: Buffer;
+  try {
+    body = await readFile(full);
+  } catch {
+    response.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+    response.end("nicht gefunden");
     return;
   }
-  try {
-    const body = await readFile(full);
-    response.writeHead(200, { "content-type": typeOf(full), "cache-control": "no-cache" });
-    response.end(body);
-  } catch {
-    const index = await readFile(path.join(web, "index.html"));
-    response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-    response.end(index);
+  const headers = { "content-type": typeOf(full), "cache-control": "no-cache", "accept-ranges": "bytes" };
+  // Byte-Bereiche, damit der Film im Browser springen kann.
+  const range = String(request.headers.range ?? "").match(/^bytes=(\d*)-(\d*)$/);
+  if (range && (range[1] || range[2])) {
+    const size = body.length;
+    const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+    const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+    if (start >= size || start > end) {
+      response.writeHead(416, { "content-range": `bytes */${size}` });
+      response.end();
+      return;
+    }
+    response.writeHead(206, { ...headers, "content-range": `bytes ${start}-${end}/${size}`, "content-length": end - start + 1 });
+    response.end(body.subarray(start, end + 1));
+    return;
   }
+  response.writeHead(200, { ...headers, "content-length": body.length });
+  response.end(body);
 }
 
 function fixture(pathname: string, response: ServerResponse): void {
@@ -201,7 +228,17 @@ function page(title: string, body: string): string {
 function typeOf(file: string): string {
   if (file.endsWith(".css")) return "text/css; charset=utf-8";
   if (file.endsWith(".js")) return "text/javascript; charset=utf-8";
-  return "text/html; charset=utf-8";
+  const types: Record<string, string> = {
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".mp4": "video/mp4",
+    ".vtt": "text/vtt; charset=utf-8",
+    ".woff2": "font/woff2",
+    ".ttf": "font/ttf",
+    ".txt": "text/plain; charset=utf-8",
+  };
+  return types[path.extname(file)] ?? "text/html; charset=utf-8";
 }
 
 function json(response: ServerResponse, body: unknown, status = 200): void {
