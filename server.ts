@@ -1,0 +1,187 @@
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { connectedInstallation, linkRepo, lockText, publishIssues, remove, renameProject, runDelta, runReplay, runScan, saveFeedback, setDelta, setFact } from "./bot/lib/check.js";
+import { installUrl, listRepos, installationToken } from "./bot/lib/github.js";
+import { getProject, listProjects, saveGithubInstall } from "./bot/lib/store.js";
+
+const port = Number(process.env.PORT ?? 4173);
+const web = path.join(process.cwd(), "web");
+
+const server = createServer(async (request, response) => {
+  try {
+    const url = new URL(request.url ?? "/", `http://127.0.0.1:${port}`);
+    if (request.method === "GET" && url.pathname === "/api/projects") {
+      return json(response, await listProjects());
+    }
+    if (request.method === "GET" && url.pathname === "/api/github") {
+      const install = await connectedInstallation();
+      let repos: { name: string; branch: string; tests: boolean; language: string }[] = [];
+      if (install.configured && install.installationId) {
+        const token = await installationToken(install.installationId);
+        repos = await listRepos(token);
+      }
+      return json(response, { ...install, installUrl: installUrl(), repos });
+    }
+    if (request.method === "GET" && url.pathname === "/github/setup") {
+      const installationId = Number(url.searchParams.get("installation_id"));
+      if (installationId) await saveGithubInstall(installationId);
+      response.writeHead(302, { location: "/#/repos" });
+      response.end();
+      return;
+    }
+    const lock = url.pathname.match(/^\/api\/projects\/([^/]+)\/lock$/);
+    if (request.method === "GET" && lock?.[1]) {
+      const project = await getProject(decodeURIComponent(lock[1]));
+      if (!project) return json(response, { error: "Projekt nicht gefunden" }, 404);
+      response.writeHead(200, { "content-type": "text/yaml; charset=utf-8" });
+      response.end(lockText(project));
+      return;
+    }
+    const one = url.pathname.match(/^\/api\/projects\/([^/]+)$/);
+    if (request.method === "GET" && one?.[1]) {
+      const project = await getProject(decodeURIComponent(one[1]));
+      if (!project) return json(response, { error: "Projekt nicht gefunden" }, 404);
+      return json(response, project);
+    }
+    if (request.method === "POST" && url.pathname === "/api/scan") {
+      const body = await readBody(request);
+      const project = await publishIssues(await runScan(String(body.target ?? "")));
+      return json(response, project);
+    }
+    if (request.method === "POST" && url.pathname === "/api/feedback") {
+      const body = await readBody(request);
+      const project = await saveFeedback({
+        projectId: String(body.projectId ?? ""),
+        topic: String(body.topic ?? ""),
+        choice: String(body.choice ?? ""),
+        label: String(body.label ?? ""),
+        text: String(body.text ?? ""),
+      });
+      return json(response, project);
+    }
+    if (request.method === "POST" && url.pathname === "/api/delta") {
+      const body = await readBody(request);
+      return json(response, await runDelta(String(body.projectId ?? "")));
+    }
+    if (request.method === "POST" && url.pathname === "/api/replay") {
+      const body = await readBody(request);
+      return json(response, await runReplay(String(body.projectId ?? "")));
+    }
+    if (request.method === "POST" && url.pathname === "/api/facts") {
+      const body = await readBody(request);
+      const action = body.action === "add" || body.action === "keep" ? body.action : "drop";
+      return json(response, await setFact({
+        projectId: String(body.projectId ?? ""),
+        action,
+        id: body.id ? String(body.id) : undefined,
+        text: body.text ? String(body.text) : undefined,
+      }));
+    }
+    if (request.method === "POST" && url.pathname === "/api/project/rename") {
+      const body = await readBody(request);
+      return json(response, await renameProject(String(body.projectId ?? ""), String(body.label ?? "")));
+    }
+    if (request.method === "POST" && url.pathname === "/api/project/repo") {
+      const body = await readBody(request);
+      return json(response, await linkRepo(String(body.projectId ?? ""), String(body.repo ?? "")));
+    }
+    if (request.method === "POST" && url.pathname === "/api/project/delta") {
+      const body = await readBody(request);
+      return json(response, await setDelta(String(body.projectId ?? ""), Boolean(body.off)));
+    }
+    if (request.method === "POST" && url.pathname === "/api/project/delete") {
+      const body = await readBody(request);
+      await remove(String(body.projectId ?? ""));
+      return json(response, { deleted: true });
+    }
+    if (url.pathname.startsWith("/fixture/")) return fixture(url.pathname, response);
+    return file(url.pathname, response);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Fehler";
+    json(response, { error: message }, 400);
+  }
+});
+
+server.listen(port, () => {
+  console.log(`law.lock http://127.0.0.1:${port}`);
+});
+
+async function file(pathname: string, response: ServerResponse): Promise<void> {
+  const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+  const full = path.join(web, relative);
+  if (!full.startsWith(web)) {
+    response.writeHead(403);
+    response.end();
+    return;
+  }
+  try {
+    const body = await readFile(full);
+    response.writeHead(200, { "content-type": typeOf(full), "cache-control": "no-cache" });
+    response.end(body);
+  } catch {
+    const index = await readFile(path.join(web, "index.html"));
+    response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+    response.end(index);
+  }
+}
+
+function fixture(pathname: string, response: ServerResponse): void {
+  const pages: Record<string, string> = {
+    "/fixture/shop": page("Weinshop", `
+      <a href="/fixture/shop/weine">Weine</a>
+      <a href="/fixture/shop/impressum">Impressum</a>
+      <a href="/fixture/shop/datenschutz">Datenschutz</a>
+      <a href="/fixture/shop/agb">AGB</a>
+      <a href="/fixture/shop/kontakt">Kontakt</a>
+      <button type="button">Menü</button>`),
+    "/fixture/shop/weine": page("Weine", `
+      <a href="/fixture/shop/weine/veltliner">Grüner Veltliner</a>
+      <a href="/fixture/shop/kasse">Kasse</a>
+      <p>In den Warenkorb</p>`),
+    "/fixture/shop/weine/veltliner": page("Grüner Veltliner", `
+      <p>Grüner Veltliner, 0,75 l, 14 €. Wein aus der Wachau.</p>`),
+    "/fixture/shop/kasse": page("Kasse", `
+      <p>Bestellung abschließen. Summe 14 €.</p>
+      <button type="submit">Weiter</button>`),
+    "/fixture/shop/impressum": page("Impressum", `<p>Anbieter: Weinshop Beispiel GmbH, Österreich.</p>`),
+    "/fixture/shop/datenschutz": page("Datenschutz", `
+      <p>Verantwortlicher: Andere Stelle GmbH. Wir setzen Cookies ein.</p>`),
+    "/fixture/shop/agb": page("AGB", `<p>Es gelten diese AGB zwischen Kunde und Anbieter.</p>`),
+    "/fixture/shop/kontakt": page("Kontakt", `
+      <form><label>E-Mail</label><input type="email" name="email"><button>Senden</button></form>`),
+  };
+  const html = pages[pathname];
+  if (!html) {
+    response.writeHead(404);
+    response.end("nicht gefunden");
+    return;
+  }
+  response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+  response.end(html);
+}
+
+function page(title: string, body: string): string {
+  return `<!doctype html><title>${title}</title><body>${body}</body>`;
+}
+
+function typeOf(file: string): string {
+  if (file.endsWith(".css")) return "text/css; charset=utf-8";
+  if (file.endsWith(".js")) return "text/javascript; charset=utf-8";
+  return "text/html; charset=utf-8";
+}
+
+function json(response: ServerResponse, body: unknown, status = 200): void {
+  response.writeHead(status, {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+  });
+  response.end(JSON.stringify(body));
+}
+
+async function readBody(request: IncomingMessage): Promise<Record<string, unknown>> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) chunks.push(Buffer.from(chunk));
+  if (chunks.length === 0) return {};
+  return JSON.parse(Buffer.concat(chunks).toString("utf8")) as Record<string, unknown>;
+}
