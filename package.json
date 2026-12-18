@@ -5,9 +5,9 @@
   "description": "law.lock prüft Websites und Repos gegen österreichische Normen.",
   "scripts": {
     "dev": "tsx server.ts",
-    "agent": "agent-sdk dev",
+    "agent": "agent-sdk dev --mode single --port 3000",
     "check": "tsc --noEmit",
-    "test:judge": "tsx scripts/judge-check.ts"
+    "test:crawl": "tsx scripts/crawl-check.ts"
   },
   "devDependencies": {
     "@grok/agent-sdk": "^0.8.2",

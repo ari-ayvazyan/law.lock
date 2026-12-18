@@ -6,7 +6,8 @@ Die App wird unter http://lawlock.rismax.at/ gehostet.
 
 Jeder Push auf `main` deployt die App in den Deploy-Bucket von `ari-ayvazyan/infra` (Server `multi-big`, 78.47.67.95).
 
-- `web/`: der Web-Container (Port 8080, Health-Check `/healthz`)
+- `web/`: die Seite und das Containerfile. Der Container startet `server.ts` als gebündelte Datei
+  (Port 8080, Health-Check `/healthz`). Build-Kontext ist die Wurzel des Repos.
 - `deploy/app.yaml`: der Pod der App `lawlock`
 - `deploy/Caddyfile`: die Domain `lawlock.rismax.at`
 - `.github/workflows/deploy.yml`: baut das Image und deployt. Die Schritte sind aus der Action in `infra`

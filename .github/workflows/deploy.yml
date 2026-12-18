@@ -27,7 +27,10 @@ concurrency:
 env:
   APP: lawlock
   DIR: deploy
-  IMAGES: web web
+  # je Zeile: Name, Build-Kontext, Containerfile
+  IMAGES: |
+    web . web/Containerfile
+    agent . deploy/agent.Containerfile
   PORT: "8080"
   HEALTH: /healthz
   PLATFORM: linux/amd64
@@ -91,14 +94,28 @@ jobs:
           cat "$b/images.list"
 
       - name: Pod-Datei, Caddyfile und env packen
+        env:
+          # Werte aus der Umgebung deploy-bucket. Fehlende bleiben leer, die App läuft dann ohne den Teil.
+          CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+          AGENT_SDK_BEARER_TOKEN: ${{ secrets.AGENT_SDK_BEARER_TOKEN }}
+          GITHUB_APP_ID: ${{ secrets.LAWLOCK_GITHUB_APP_ID }}
+          GITHUB_APP_SLUG: ${{ secrets.LAWLOCK_GITHUB_APP_SLUG }}
+          GITHUB_APP_PRIVATE_KEY: ${{ secrets.LAWLOCK_GITHUB_APP_PRIVATE_KEY }}
         run: |
           set -euo pipefail
           sed "s|\${TAG}|$TAG|g" "$DIR/app.yaml" > "$BUNDLE/app.yaml"
           if [[ -f $DIR/Caddyfile ]]; then cp "$DIR/Caddyfile" "$BUNDLE/Caddyfile"; fi
           if [[ -n $PORT ]]; then printf '%s\n' "$PORT" > "$BUNDLE/port"; fi
           if [[ -n $HEALTH ]]; then printf '%s\n' "$HEALTH" > "$BUNDLE/health"; fi
-          # leere ConfigMap "env": die App braucht noch keine Werte
-          echo '{"apiVersion": "v1", "kind": "ConfigMap", "metadata": {"name": "env"}, "data": {}}' > "$BUNDLE/env.yaml"
+          # ConfigMap "env" für beide Container. Python baut das JSON, damit kein Wert im Log oder in der Shell landet.
+          python3 - "$BUNDLE/env.yaml" <<'PY'
+          import json, os, sys
+          names = ["CURSOR_API_KEY", "AGENT_SDK_BEARER_TOKEN", "GITHUB_APP_ID", "GITHUB_APP_SLUG", "GITHUB_APP_PRIVATE_KEY"]
+          data = {name: os.environ[name] for name in names if os.environ.get(name)}
+          with open(sys.argv[1], "w") as out:
+              json.dump({"apiVersion": "v1", "kind": "ConfigMap", "metadata": {"name": "env"}, "data": data}, out)
+          print("env:", ", ".join(sorted(data)) or "leer")
+          PY
 
       - name: Am Server starten
         env:

@@ -1,77 +1,63 @@
-import type { ChangeRow, NormDoc } from "./types.js";
+import type { ChangeRow } from "./types.js";
 
+// RISmax: österreichisches Recht als JSON. Kostenlos, ohne Schlüssel. Beschreibung: https://rismax.at/llms.txt
 const BASE = "https://rismax.at";
 
-type NormJson = {
-  id?: string;
-  cite?: string;
-  heading?: string;
-  title?: string;
-  ikra?: string;
-  url?: string;
-  text?: string;
-  in_force?: boolean;
-  anm?: string;
-  bgbl?: string;
-  prev?: { id?: string; by?: string };
-  provisions?: { norm?: string; id?: string }[];
-  amended?: { norm?: string; id?: string }[];
-  error?: string;
-};
+export type Params = Record<string, string | number | undefined>;
 
-async function getJson<T>(path: string): Promise<T> {
-  const response = await fetch(`${BASE}${path}`, {
-    headers: { accept: "application/json" },
-  });
-  const body = (await response.json()) as T & { error?: string };
-  if (!response.ok) {
-    throw new Error(body.error ?? `RISmax ${response.status}`);
+export async function rismax<T = Record<string, unknown>>(path: string, params: Params = {}): Promise<T> {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") query.set(key, String(value));
   }
+  const url = `${BASE}${path}${query.size ? `?${query}` : ""}`;
+  const response = await fetch(url, {
+    headers: { accept: "application/json", "user-agent": "law.lock/0.2" },
+    signal: AbortSignal.timeout(30000),
+  });
+  const text = await response.text();
+  let body: T & { error?: string };
+  try {
+    body = JSON.parse(text) as T & { error?: string };
+  } catch {
+    throw new Error(`RISmax ${response.status}: keine JSON-Antwort`);
+  }
+  if (!response.ok) throw new Error(body.error ?? `RISmax ${response.status}`);
   return body;
 }
 
-export async function fetchNorm(law: string): Promise<NormDoc | null> {
-  const params = new URLSearchParams({ law });
-  let body: NormJson;
-  try {
-    body = await getJson<NormJson>(`/norm?${params}`);
-  } catch {
-    return null;
-  }
-  if (!body.id || !body.text) return null;
-  return {
-    id: body.id,
-    cite: shortCite(body.cite, law),
-    heading: body.heading ?? body.title ?? law,
-    ikra: body.ikra ?? "",
-    url: body.url ?? `${BASE}/d/${body.id}`,
-    text: body.text,
-    inForce: body.in_force !== false,
-    by: body.anm ?? body.bgbl,
-    prevId: body.prev?.id,
-  };
+export type VerifiedDoc = {
+  id: string;
+  found: boolean;
+  abk?: string;
+  par?: string;
+  ikra?: string;
+  title?: string;
+  url?: string;
+  ris?: string;
+};
+
+// Bestätigt Dokumentnummern. Unbekannte kommen mit found: false zurück.
+export async function verifyIds(ids: string[]): Promise<VerifiedDoc[]> {
+  if (ids.length === 0) return [];
+  const body = await rismax<{ docs?: VerifiedDoc[] }>("/verify", { ids: ids.slice(0, 60).join(",") });
+  return (body.docs ?? []).map((doc) => ({ ...doc, found: doc.found !== false }));
 }
 
-export async function fetchGazette(law: string): Promise<NormDoc[]> {
-  const params = new URLSearchParams({ law });
-  const body = await getJson<NormJson>(`/norm?${params}`);
-  const listed = [...(body.provisions ?? []), ...(body.amended ?? [])]
-    .sort((a, b) => Number(/FAGG/.test(b.norm ?? "")) - Number(/FAGG/.test(a.norm ?? "")))
-    .slice(0, 12);
-  const docs: NormDoc[] = [];
-  const seen = new Set<string>();
-  for (const item of listed) {
-    const name = item.norm;
-    if (!name || seen.has(name)) continue;
-    seen.add(name);
-    const doc = await fetchNorm(name);
-    if (doc) docs.push(doc);
+// Der ganze Normtext eines Dokuments, seitenweise gelesen.
+export async function docText(id: string): Promise<string> {
+  let text = "";
+  let offset: number | undefined = 0;
+  for (let page = 0; page < 20 && offset !== undefined; page += 1) {
+    const body: { text?: string; next_offset?: number | null } = await rismax(`/doc/${encodeURIComponent(id)}`, {
+      section: "text",
+      offset,
+      limit: 20000,
+    });
+    text += body.text ?? "";
+    offset = body.next_offset ?? undefined;
   }
-  if (docs.length === 0 && body.id && body.text) {
-    const one = await fetchNorm(law);
-    if (one) docs.push(one);
-  }
-  return docs;
+  return text;
 }
 
 export async function fetchChanges(since: string): Promise<{
@@ -80,17 +66,12 @@ export async function fetchChanges(since: string): Promise<{
   logFrom: string | null;
   until: string;
 }> {
-  const params = new URLSearchParams({
-    since,
-    limit: "100",
-    coll: "Bundesnormen",
-  });
-  const body = await getJson<{
+  const body = await rismax<{
     changes?: ChangeRow[];
     total?: number;
     log_from?: string | null;
     until?: string;
-  }>(`/changes?${params}`);
+  }>("/changes", { since, limit: 100, coll: "Bundesnormen" });
   return {
     rows: body.changes ?? [],
     total: body.total ?? 0,
@@ -99,9 +80,7 @@ export async function fetchChanges(since: string): Promise<{
   };
 }
 
-function shortCite(cite: string | undefined, fallback: string): string {
-  if (!cite) return fallback;
-  return cite.split(" idF ")[0] ?? cite;
+// Zitat ohne „idF …“: aus „§ 8 FAGG idF BGBl. I Nr. 59/2026 (…)“ wird „§ 8 FAGG“.
+export function shortCite(cite: string): string {
+  return cite.split(" idF ")[0]?.trim() ?? cite;
 }
-
-export const STARTER = ["§ 8 FAGG", "§ 13a FAGG", "Art. 13 DSGVO"];

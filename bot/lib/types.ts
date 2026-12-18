@@ -45,6 +45,26 @@ export type Finding = {
   pr?: number;
   snippet?: string;
   prescribesWording?: boolean;
+  // Belege, die report_finding gegen RISmax und die gelesenen Seiten geprüft hat.
+  normId?: string;
+  normQuote?: string;
+  pageQuote?: string;
+};
+
+// Ein Lauf des Agenten an einem Projekt. Ein Scan ersetzt die Befunde, Delta und Replay ergänzen sie.
+export type Run = {
+  id: string;
+  kind: "scan" | "answer" | "delta" | "replay";
+  started: string;
+  finished?: string;
+  sessionId?: string;
+  summary?: string;
+  reported: string[];
+};
+
+export type PageText = {
+  path: string;
+  text: string;
 };
 
 export type Answer = {
@@ -102,6 +122,9 @@ export type Project = {
   lastDelta: DeltaRow[];
   deltaNote?: string;
   replayNote?: string;
+  run?: Run;
+  // Befunde vor dem laufenden Scan. Issue- und PR-Nummern gehen von hier auf neue Befunde über.
+  previousNorms?: Finding[];
 };
 
 export type NormDoc = {
@@ -137,6 +160,8 @@ export type Evidence = {
   branch?: string;
   tests?: string;
   files?: { path: string; text: string }[];
+  // Lesbarer Text je Seite oder Datei. Der Agent liest ihn über read_page und search_pages.
+  documents?: PageText[];
 };
 
 export type ChangeRow = {

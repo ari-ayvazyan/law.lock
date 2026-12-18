@@ -1,5 +1,8 @@
 # ${UPSTREAM} füllt der Server aus. DNS: A-Record lawlock.rismax.at -> 78.47.67.95
 lawlock.rismax.at {
 	encode gzip
-	reverse_proxy ${UPSTREAM}
+	# Der Scan meldet Fortschritt zeilenweise. Ohne sofortiges Durchreichen käme alles erst am Ende an.
+	reverse_proxy ${UPSTREAM} {
+		flush_interval -1
+	}
 }

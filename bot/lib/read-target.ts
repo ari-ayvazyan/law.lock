@@ -45,7 +45,11 @@ export function normalizeFact(fact: Partial<Fact> & { text: string }): Fact {
   };
 }
 
-export async function readWebsite(start: string, get: Getter = fetchText): Promise<Evidence> {
+export async function readWebsite(
+  start: string,
+  get: Getter = fetchText,
+  onPage?: (path: string, count: number) => void,
+): Promise<Evidence> {
   const root = new URL(start);
   const startHref = canonical(root.href, root) ?? root.href;
   const seen = new Set<string>();
@@ -61,6 +65,7 @@ export async function readWebsite(start: string, get: Getter = fetchText): Promi
   const startHtml = await get(startHref);
   seen.add(startHref);
   if (startHtml) pages.push({ path: pathOf(startHref), html: startHtml });
+  onPage?.(pathOf(startHref), pages.length);
   for (const link of linksIn(startHtml, root)) add(link, 1);
   for (const href of knownPaths(root)) add(href, 1);
   for (const href of await sitemapLinks(root, get)) add(href, 1);
@@ -81,6 +86,7 @@ export async function readWebsite(start: string, get: Getter = fetchText): Promi
     for (const result of fetched) {
       if (!isHtml(result.html) || /<title>\s*law\.lock\s*<\/title>/i.test(result.html)) continue;
       pages.push({ path: pathOf(result.href), html: result.html });
+      onPage?.(pathOf(result.href), pages.length);
       if (result.depth < DEPTH_CAP) {
         for (const link of linksIn(result.html, root)) add(link, result.depth + 1);
       }
@@ -132,6 +138,7 @@ export function evidenceFromHtml(source: string, pages: Page[]): Evidence {
     kind: "website",
     source,
     label: url.hostname,
+    documents: pages.map((page) => ({ path: page.path, text: readableText(page.html) })),
     pages: pages.map((page) => page.path),
     text,
     buttons: button ? [button] : [],
@@ -172,6 +179,7 @@ export function evidenceFromCode(label: string, files: { path: string; text: str
     facts,
     branch,
     files,
+    documents: files.map((file) => ({ path: file.path, text: file.text.slice(0, DOC_CAP) })),
     buttons: button ? [button] : [],
   };
 }
@@ -187,11 +195,27 @@ export function parseTarget(raw: string): { kind: "website" | "repo"; source: st
     return { kind: "repo", source: value, label: value };
   }
   const url = new URL(value.includes("://") ? value : `https://${value}`);
-  return { kind: "website", source: url.href, label: url.hostname };
+  const path = url.pathname.replace(/\/+$/, "");
+  return { kind: "website", source: url.href, label: `${url.hostname}${path}` };
 }
 
-export function projectId(label: string): string {
-  return slug(label);
+// Ein Projekt ist eine Quelle: Host und Pfad bei Websites, owner/name bei Repos.
+// Schema, www., Query und ein Schrägstrich am Ende zählen nicht. 127.0.0.1 ist localhost.
+export function targetKey(kind: "website" | "repo", source: string): string {
+  if (kind === "repo") return source.toLowerCase();
+  try {
+    const url = new URL(source);
+    const local = url.hostname === "127.0.0.1" || url.hostname === "[::1]";
+    const host = local ? "localhost" : url.hostname.replace(/^www\./, "");
+    const path = url.pathname.replace(/\/+$/, "");
+    return `${host}${url.port ? `:${url.port}` : ""}${path}`.toLowerCase();
+  } catch {
+    return source.toLowerCase();
+  }
+}
+
+export function projectId(key: string): string {
+  return slug(key);
 }
 
 export function mergeFacts(previous: Fact[] | undefined, scanned: Fact[]): Fact[] {
@@ -244,14 +268,16 @@ function buildFacts(input: {
   if (input.privacyMentionsNewsletter && !input.siteMentionsNewsletter) {
     push("newsletter-luecke", "Datenschutzerklärung nennt einen Newsletter, auf den Seiten kein solches Feld", input.privacyWhere);
   }
-  if (input.hasImpressum && input.provider) {
+  // Stehen beide Namen fest, nennt sie nur der Vergleich weiter unten.
+  const compared = Boolean(input.provider && input.controller);
+  if (input.hasImpressum && input.provider && !compared) {
     push("impressum", `Impressum nennt den Anbieter: ${input.provider}`, input.impressumWhere);
   } else if (input.hasImpressum) {
     push("impressum", "Impressum vorhanden", input.impressumWhere);
   } else if (facts.some((fact) => fact.id === "shop")) {
     push("impressum-fehlt", "Kein Impressum in den gelesenen Seiten");
   }
-  if (input.controller) push("verantwortlich", `Datenschutzerklärung nennt als Verantwortlichen: ${input.controller}`, input.privacyWhere);
+  if (input.controller && !compared) push("verantwortlich", `Datenschutzerklärung nennt als Verantwortlichen: ${input.controller}`, input.privacyWhere);
   if (input.provider && input.controller && !sameParty(input.provider, input.controller)) {
     push("anbieter-abweichung", `Impressum nennt ${input.provider}, die Datenschutzerklärung nennt ${input.controller}`);
   } else if (input.provider && input.controller) {
@@ -409,6 +435,40 @@ function dedupe(pages: Page[]): Page[] {
     next.push(page);
   }
   return next.sort((a, b) => a.path.localeCompare(b.path));
+}
+
+const DOC_CAP = 40000;
+
+// Text einer Seite, wie der Agent ihn liest: sichtbarer Text, Formularfelder und Buttons als Marken.
+// So sieht der Agent, was die Seite erhebt und wie der Bestellbutton heißt, ohne das HTML zu lesen.
+export function readableText(html: string): string {
+  const attr = (tag: string, name: string) => tag.match(new RegExp(`${name}=["']([^"']*)["']`, "i"))?.[1];
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<button[^>]*>([\s\S]*?)<\/button>/gi, (_all, inner: string) => ` [Button: ${visibleText(inner)}] `)
+    .replace(/<input[^>]*>/gi, (tag) => {
+      const type = (attr(tag, "type") ?? "text").toLowerCase();
+      if (type === "hidden") return " ";
+      if (type === "submit" || type === "button") return ` [Button: ${attr(tag, "value") ?? ""}] `;
+      const name = attr(tag, "name") ?? attr(tag, "id") ?? "";
+      const hint = attr(tag, "placeholder") ?? attr(tag, "aria-label") ?? "";
+      const required = /\srequired/i.test(tag) ? " Pflicht" : "";
+      return ` [Feld ${type}${name ? ` name=${name}` : ""}${hint ? ` „${hint}“` : ""}${required}] `;
+    })
+    .replace(/<textarea[^>]*>/gi, (tag) => ` [Textfeld${attr(tag, "name") ? ` name=${attr(tag, "name")}` : ""}] `)
+    .replace(/<select[^>]*>/gi, (tag) => ` [Auswahl${attr(tag, "name") ? ` name=${attr(tag, "name")}` : ""}] `)
+    .replace(/<form[^>]*>/gi, (tag) => ` [Formular${attr(tag, "action") ? ` an ${attr(tag, "action")}` : ""}] `)
+    .replace(/<\/(p|div|li|h[1-6]|tr|section|article|form|header|footer)>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n\s*\n+/g, "\n")
+    .trim()
+    .slice(0, DOC_CAP);
 }
 
 function visibleText(html: string): string {

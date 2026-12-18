@@ -1,4 +1,5 @@
 # Pod der App "lawlock" im Deploy-Bucket (ari-ayvazyan/infra, deploy-bucket/docs/add-a-project.md).
+# Zwei Container teilen sich Netz und Daten: web (Seite und /api) ruft agent über 127.0.0.1:3000.
 apiVersion: v1
 kind: Pod
 metadata:
@@ -7,12 +8,44 @@ spec:
   restartPolicy: Always
   containers:
     - name: web
-      image: localhost/lawlock-web:${TAG}  # baut der Deploy-Workflow aus web/
+      image: localhost/lawlock-web:${TAG}  # baut der Deploy-Workflow mit web/Containerfile
       ports:
         - containerPort: 8080  # = port im Workflow
+      env:
+        - name: LAWLOCK_DATA
+          value: /app/data
+        - name: LAWLOCK_AGENT_URL
+          value: http://127.0.0.1:3000
       envFrom:
         - configMapRef:
             name: env
+      volumeMounts:
+        - name: data
+          mountPath: /app/data
       resources:
         limits:
-          memory: 128Mi
+          memory: 256Mi  # Node und ein Crawl über 24 Seiten
+    - name: agent
+      image: localhost/lawlock-agent:${TAG}  # baut der Deploy-Workflow mit deploy/agent.Containerfile
+      env:
+        - name: LAWLOCK_DATA
+          value: /app/data
+      envFrom:
+        - configMapRef:
+            name: env
+      volumeMounts:
+        - name: data
+          mountPath: /app/data
+        - name: state
+          mountPath: /app/state
+      resources:
+        limits:
+          memory: 768Mi  # agent-sdk serve mit Sitzungen und Subagenten
+  # Benannte Volumes: Projekte und Sitzungen überleben jeden Deploy.
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: lawlock-data
+    - name: state
+      persistentVolumeClaim:
+        claimName: lawlock-state

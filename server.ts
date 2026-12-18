@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { connectedInstallation, linkRepo, lockText, publishIssues, remove, renameProject, runDelta, runReplay, runScan, saveFeedback, setDelta, setFact } from "./bot/lib/check.js";
+import { connectedInstallation, linkRepo, lockText, publishIssues, remove, removeFeedback, renameProject, runAnswer, runDelta, runRejudge, runReplay, runScan, saveFeedback, setDelta, setFact } from "./bot/lib/check.js";
 import { installUrl, listRepos, installationToken } from "./bot/lib/github.js";
 import { getProject, listProjects, saveGithubInstall } from "./bot/lib/store.js";
 
@@ -11,6 +11,11 @@ const web = path.join(process.cwd(), "web");
 const server = createServer(async (request, response) => {
   try {
     const url = new URL(request.url ?? "/", `http://127.0.0.1:${port}`);
+    if (request.method === "GET" && url.pathname === "/healthz") {
+      response.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
+      response.end("ok");
+      return;
+    }
     if (request.method === "GET" && url.pathname === "/api/projects") {
       return json(response, await listProjects());
     }
@@ -34,7 +39,10 @@ const server = createServer(async (request, response) => {
     if (request.method === "GET" && lock?.[1]) {
       const project = await getProject(decodeURIComponent(lock[1]));
       if (!project) return json(response, { error: "Projekt nicht gefunden" }, 404);
-      response.writeHead(200, { "content-type": "text/yaml; charset=utf-8" });
+      response.writeHead(200, {
+        "content-type": "text/yaml; charset=utf-8",
+        "content-disposition": 'attachment; filename="law.lock"',
+      });
       response.end(lockText(project));
       return;
     }
@@ -46,8 +54,25 @@ const server = createServer(async (request, response) => {
     }
     if (request.method === "POST" && url.pathname === "/api/scan") {
       const body = await readBody(request);
-      const project = await publishIssues(await runScan(String(body.target ?? "")));
-      return json(response, project);
+      const target = String(body.target ?? "");
+      if (!String(request.headers.accept ?? "").includes("application/x-ndjson")) {
+        return json(response, await publishIssues(await runScan(target)));
+      }
+      // Eine Zeile JSON je Ereignis: {type:"step",step} beliebig oft, am Ende {type:"done",project} oder {type:"error",error}.
+      response.writeHead(200, {
+        "content-type": "application/x-ndjson; charset=utf-8",
+        "cache-control": "no-store",
+        "x-accel-buffering": "no",
+      });
+      const send = (event: unknown) => response.write(`${JSON.stringify(event)}\n`);
+      try {
+        const project = await publishIssues(await runScan(target, (step) => send({ type: "step", step })));
+        send({ type: "done", project });
+      } catch (error) {
+        send({ type: "error", error: error instanceof Error ? error.message : "Fehler" });
+      }
+      response.end();
+      return;
     }
     if (request.method === "POST" && url.pathname === "/api/feedback") {
       const body = await readBody(request);
@@ -58,11 +83,17 @@ const server = createServer(async (request, response) => {
         label: String(body.label ?? ""),
         text: String(body.text ?? ""),
       });
-      return json(response, project);
+      // Die Antwort ist gespeichert. Der Agent urteilt danach über dieses Thema neu.
+      return json(response, await publishIssues(await runAnswer(project.id, String(body.topic ?? ""))));
+    }
+    if (request.method === "POST" && url.pathname === "/api/feedback/remove") {
+      const body = await readBody(request);
+      const project = await removeFeedback(String(body.projectId ?? ""), String(body.topic ?? ""));
+      return json(response, await runAnswer(project.id, String(body.topic ?? "")));
     }
     if (request.method === "POST" && url.pathname === "/api/delta") {
       const body = await readBody(request);
-      return json(response, await runDelta(String(body.projectId ?? "")));
+      return json(response, await publishIssues(await runDelta(String(body.projectId ?? ""))));
     }
     if (request.method === "POST" && url.pathname === "/api/replay") {
       const body = await readBody(request);
@@ -71,12 +102,14 @@ const server = createServer(async (request, response) => {
     if (request.method === "POST" && url.pathname === "/api/facts") {
       const body = await readBody(request);
       const action = body.action === "add" || body.action === "keep" ? body.action : "drop";
-      return json(response, await setFact({
+      const project = await setFact({
         projectId: String(body.projectId ?? ""),
         action,
         id: body.id ? String(body.id) : undefined,
         text: body.text ? String(body.text) : undefined,
-      }));
+      });
+      // Geänderte Fakten: der Agent bewertet aus den gespeicherten Seiten neu, ohne neu zu lesen.
+      return json(response, await publishIssues(await runRejudge(project.id)));
     }
     if (request.method === "POST" && url.pathname === "/api/project/rename") {
       const body = await readBody(request);

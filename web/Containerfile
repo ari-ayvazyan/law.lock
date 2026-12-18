@@ -1,5 +1,19 @@
-FROM docker.io/library/python:3.12-slim
-COPY app.py /app.py
-COPY public /public
+# Web-Container von law.lock: die Seite und /api aus server.ts. Build-Kontext ist die Wurzel des Repos.
+FROM docker.io/library/node:22-slim AS build
+WORKDIR /src
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts
+COPY server.ts ./
+COPY bot/lib bot/lib
+# Eine Datei ohne node_modules: server.ts nutzt nur bot/lib und Node selbst.
+RUN npx esbuild server.ts --bundle --platform=node --format=esm --target=node22 --outfile=server.mjs
+
+FROM docker.io/library/node:22-slim
+WORKDIR /app
+ENV NODE_ENV=production PORT=8080
+COPY --from=build /src/server.mjs ./
+COPY web/index.html web/app.js web/styles.css web/
+# Projekte liegen in /app/data. Ohne Volume an dieser Stelle sind sie nach jedem Deploy weg.
+RUN mkdir data && chown 1000:1000 data
 USER 1000
-CMD ["python", "-u", "/app.py"]
+CMD ["node", "server.mjs"]
