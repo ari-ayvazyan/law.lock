@@ -18,28 +18,5 @@
  }
  $('#checkedPages').innerHTML=Object.entries(data.pages).map(([k,v])=>link(v,k)).join('');
  buttons.forEach((b,i)=>b.onclick=()=>display(i));display(0);
- $('#exportCase').onclick=()=>downloadData('law.lock-public-review-2026-12-18.json',JSON.stringify(PublicCase.read(),null,2)+'\n','application/json');
- const toggle=$('#toggleCheck'),lab=$('#textLab'),box=$('#textEvidence'),out=$('#textResult'),run=$('#runText');
- function invalidate(){
-   run.disabled=!box.value.trim();out.hidden=true;out.replaceChildren();
- }
- box.oninput=invalidate;
- function clear(){box.value='';invalidate()}
- toggle.onclick=()=>{
-   lab.hidden=!lab.hidden;toggle.setAttribute('aria-expanded',String(!lab.hidden));
-   toggle.innerHTML=lab.hidden?'Check shop text '+icon('file'):'Close text check '+icon('x');
-   if(lab.hidden){clear();toggle.focus({preventScroll:true})}
-   else{box.focus({preventScroll:true});lab.scrollIntoView({block:'center'})}
- };
- $('#clearText').onclick=()=>{clear();box.focus()};
- $('#loadText').onclick=()=>{box.value=items.flatMap(f=>[f.quote,f.quote2]).filter(Boolean).join('\n');invalidate();box.focus()};
- run.onclick=()=>{
-   if(!box.value.trim())return;
-   const results=PublicCase.check(box.value);out.hidden=false;
-   out.innerHTML='<strong>Local wording check</strong>'+
-    results.map((msg,i)=>'<div><b>'+items[i].name+'</b><span>'+(msg||'No matching phrase. Check the original context.')+'</span></div>').join('')+
-    '<p>This checks wording only. The dated case study stays unchanged.</p>';
-   out.scrollIntoView({block:'nearest'});
- };
  window.LawLockPublicReview=PublicCase;
 })();

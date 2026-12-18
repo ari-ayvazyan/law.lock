@@ -1,0 +1,18 @@
+/* Die Landingpage informiert nur. Alle Aktionen führen ins Dashboard unter /app/. */
+#journey .track{display:flex;flex-direction:column;justify-content:center;list-style:none;margin:0;padding:0;align-self:start}
+#journey .track .step{display:grid;grid-template-columns:auto 1fr;gap:20px;padding:19px 0;border-bottom:1px solid var(--hair);align-items:start}
+#journey .track .step:first-child{border-top:1px solid var(--hair)}
+#journey .track .step strong,#journey .track .step strong+span{display:block}
+#journey .track .step>span+span:before{content:none}
+#journey #view{min-height:0;gap:0}
+#journey #view .nextline{margin-top:26px}
+#conditions{list-style:none;padding:0}
+#conditions li{display:flex;align-items:center;gap:15px;padding-block:12px;border-top:1px solid var(--hair)}
+#conditions li .ico{flex:none;width:20px;height:20px;color:var(--accent)}
+.switchrow>span{padding-block:6px}
+@media (max-width:700px){
+  #journey{grid-template-columns:1fr}
+  #journey .track .step{gap:12px;padding:14px 0}
+}
+@media (max-height:520px){#journey .track{display:flex}}
+#start .ico{transform:none}

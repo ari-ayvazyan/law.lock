@@ -1,43 +1,13 @@
-// Runtime wiring for the two landing page links and the film.
+// Runtime wiring for the dashboard links and the film.
 (() => {
-  const hint = document.getElementById('dashboardInfo');
+  // Every action on this page opens the dashboard in the same tab.
   const raw = String(window.LAWLOCK_CONFIG?.dashboardUrl || '').trim();
-  function dashboardURL(value) {
-    if (!value || value[0] === '#' || value[0] === '?') return '';
-    try {
-      const url = new URL(value, document.baseURI);
-      if (url.username || url.password) return '';
-      const local = ['127.0.0.1','localhost','[::1]'].includes(url.hostname);
-      if (url.protocol === 'https:' ||
-          (url.protocol === 'http:' && (local || url.origin === location.origin))) return url.href;
-      if (location.protocol === 'file:' && url.protocol === 'file:' && !value.includes(':')) return url.href;
-    } catch {}
-    return '';
-  }
-  const link = dashboardURL(raw);
-  if (raw && !link) console.warn('Check the dashboard URL in config.js. Showing the demo instead.');
-  document.querySelectorAll('.dashboard-link').forEach(button => {
-    if (link) {
-      button.href = link;
-      button.target = '_blank';
-      button.rel = 'noopener noreferrer';
-      button.title = 'Open dashboard in a new tab';
-      return;
-    }
-    button.setAttribute('aria-haspopup','dialog');
-    button.setAttribute('aria-controls',hint.id);
-    button.addEventListener('click', event => {
-      event.preventDefault();
-      menu(false);
-      if (!hint.open) hint.showModal();
-    });
-  });
-  hint.addEventListener('click', event => { if (event.target === hint) hint.close(); });
-  document.getElementById('dashboardDemo').addEventListener('click', event => {
-    event.preventDefault();
-    hint.close();
-    document.getElementById('start').click();
-  });
+  let link = '';
+  try {
+    const url = new URL(raw || '/app/', document.baseURI);
+    if (!url.username && !url.password && (url.protocol === 'https:' || url.origin === location.origin)) link = url.href;
+  } catch {}
+  if (link) document.querySelectorAll('.dashboard-link').forEach(a => { a.href = link; });
 
   // Preserve optional captions when a colleague opens index.html directly from disk.
   const movie = document.getElementById('movie');
